@@ -2,6 +2,7 @@
 // A fact that could not be fetched stays missing and is shown as unknown. It is never assumed to be fine.
 import { sourceById } from './sources/index.mjs';
 import { githubName } from './text.mjs';
+import { licence } from './licence.mjs';
 
 const AT_ONCE = 8; // Packagist asks for at most 10 requests in parallel
 const ALONE = 5; // single repository lookups: anonymous callers get 60 an hour
@@ -75,6 +76,19 @@ export async function addTrend(web, candidates) {
   await Promise.all(candidates.filter((c) => c.githubId).map(async (c) => {
     try { c.gained = (await web.json(`https://trendrepo.dev/api/repo/${c.githubId}`)).windows.find((w) => w.key === '30d')?.gained; } catch { /* stays unknown */ }
   }));
+}
+
+const MOST_PARTS = 20;
+
+/** A permissive package can still bring copyleft code along. Direct dependencies of the finalists are checked; `parts` lists the copyleft ones. */
+export async function addParts(web, candidates) {
+  const names = new Map(candidates.flatMap((c) => (c.brings || []).slice(0, MOST_PARTS).map((name) => [`${c.source} ${name}`, { source: c.source, name }])));
+  const checked = new Map(await inParallel([...names], async ([key, part]) => {
+    try { return [key, licence((await sourceById(part.source).details(web, part)).licence)]; } catch { return [key, null]; }
+  }));
+  for (const c of candidates) {
+    c.parts = (c.brings || []).map((name) => ({ name, licence: checked.get(`${c.source} ${name}`) })).filter((p) => p.licence?.status === 'copyleft').map((p) => ({ name: p.name, label: p.licence.label }));
+  }
 }
 
 /** Only exact versions are asked about: without one, OSV lists every past problem and makes healthy packages look bad. */

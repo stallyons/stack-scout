@@ -5,9 +5,10 @@ import { licence } from './licence.mjs';
 export function reasonToDrop(c, filters, now) {
   if (c.deprecated) return 'abandoned';
   if (c.archived) return 'archived';
-  const { status } = licence(c.licence);
+  const { status, strong } = licence(c.licence);
   if (status === 'closed') return 'no open-source licence';
   if (status === 'copyleft' && filters.copyleft === 'hide') return 'copyleft licence';
+  if (strong && filters.copyleft === 'weak') return 'strong copyleft licence';
   if (status === 'unknown' && filters.unknownLicence === 'hide') return 'licence unknown';
   const months = monthsSince(c.updated, now);
   if (months !== null && months > filters.maxMonths) return `last update ${new Date(c.updated).toISOString().slice(0, 7)}`;

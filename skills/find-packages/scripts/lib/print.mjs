@@ -33,7 +33,7 @@ export function table(rows) {
   return [line(head), line(head.map(() => '---')),
     ...rows.map((r, i) => line([
       i + 1, `[${r.c.name}](${r.c.url})`, r.c.kind, r.score, `${r.fit}/5`, signal(r.c), r.c.github && stars(r.c) ? `[${short(r.c.stars)}](https://www.star-history.com/${r.c.github})${r.c.gained > 0 ? ` (+${short(r.c.gained)} in 30 days)` : ''}` : 'unknown',
-      licence(r.c.licence).label, r.c.updated ? String(r.c.updated).slice(0, 7) : 'unknown', issues(r.c) || 'not checked',
+      [licence(r.c.licence).label, ...(r.c.parts || []).slice(0, 2).map((p) => `brings in ${clean(p.name, 60)}: ${p.label}`)].join(', '), r.c.updated ? String(r.c.updated).slice(0, 7) : 'unknown', issues(r.c) || 'not checked',
       [clean(r.why, 160).replace(/\.$/, ''), r.c.listedBy?.length && `Listed in ${r.c.listedBy.join(', ')}`].filter(Boolean).join('. '),
     ]))].join('\n');
 }

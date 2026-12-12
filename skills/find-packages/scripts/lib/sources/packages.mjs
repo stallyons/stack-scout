@@ -18,7 +18,7 @@ export const packagist = {
   osv: 'Packagist', signal: { unit: 'downloads', strong: 10e6 },
   async details(http, { name }) {
     const [latest] = (await http.json(`https://repo.packagist.org/p2/${name}.json`)).packages[name];
-    return { version: latest.version, licence: [latest.license].flat().join(' OR '), updated: latest.time, requires: latest.require, deprecated: Boolean(latest.abandoned) };
+    return { version: latest.version, licence: [latest.license].flat().join(' OR '), updated: latest.time, requires: latest.require, deprecated: Boolean(latest.abandoned), brings: Object.keys(latest.require || {}).filter((n) => n.includes('/')) };
   },
   async search(http, query) {
     const { results } = await http.json(`https://packagist.org/search.json?q=${q(query)}&per_page=20`);
@@ -34,7 +34,7 @@ export const npm = {
   osv: 'npm', signal: { unit: 'downloads a week', strong: 1e6 },
   async details(http, { name }) {
     const p = await http.json(`https://registry.npmjs.org/${name}/latest`);
-    return { requires: { ...p.engines, ...p.peerDependencies }, deprecated: Boolean(p.deprecated) };
+    return { licence: typeof p.license === 'string' ? p.license : undefined, requires: { ...p.engines, ...p.peerDependencies }, deprecated: Boolean(p.deprecated), brings: Object.keys(p.dependencies || {}) };
   },
   async search(http, query) {
     const { objects } = await http.json(`https://registry.npmjs.org/-/v1/search?text=${q(query)}&size=60`);

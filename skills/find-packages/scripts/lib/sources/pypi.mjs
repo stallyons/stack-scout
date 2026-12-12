@@ -48,6 +48,7 @@ export const pypi = {
     const links = Object.entries(info.project_urls || {}).sort(([a], [b]) => isCode(b) - isCode(a)).map(([, url]) => url);
     return {
       version: info.version, licence: licenceOf(info), updated: urls?.[0]?.upload_time_iso_8601,
+      brings: (info.requires_dist || []).filter((d) => !/;.*extra\s*==/.test(d)).map((d) => /^[\w.-]+/.exec(d)?.[0]).filter(Boolean),
       requires: info.requires_python ? { python: info.requires_python } : undefined, repo: [...links, info.home_page].find(githubName),
     };
   },

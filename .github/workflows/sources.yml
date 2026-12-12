@@ -1,0 +1,23 @@
+# Asks every source one real question. Sources change without notice, so this runs every Monday and before a release.
+name: sources
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node tests/live/check-sources.mjs
+        env:
+          # Raises GitHub's search limit. The script sends it to api.github.com only.
+          GITHUB_TOKEN: ${{ github.token }}

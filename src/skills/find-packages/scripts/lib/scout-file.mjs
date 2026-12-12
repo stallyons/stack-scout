@@ -14,7 +14,7 @@ const FILTERS = [
   { key: 'results', name: 'Results shown', start: '10', type: whole(1, 10), about: 'At most this many recommendations (1 to 10)' },
   { key: 'minFit', name: 'Minimum fit', start: '2', type: whole(0, 5), about: 'Leave out anything that fits the need less than this (0 to 5)' },
   { key: 'maxMonths', name: 'Last update within', start: '24 months', type: months, about: 'Leave out anything not updated for longer' },
-  { key: 'copyleft', name: 'Copyleft licences', start: 'show', type: choice('show', 'hide'), about: 'GPL, AGPL, LGPL, MPL and similar: show or hide' },
+  { key: 'copyleft', name: 'Copyleft licences', start: 'show', type: choice('show', 'weak', 'hide'), about: 'show: all. weak: only LGPL, MPL, EPL and similar, which leave your own code alone. hide: none' },
   { key: 'unknownLicence', name: 'Unknown licences', start: 'show', type: choice('show', 'hide'), about: 'Things whose licence no source could confirm: show or hide' },
 ];
 const USE = choice('yes', 'no');

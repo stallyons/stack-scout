@@ -48,6 +48,7 @@ Switch one off in the Sources table of `stack-scout.md`.
 |---|---|
 | Stars, licence, archived, last push | GitHub search, up to 100 repositories in one call |
 | Release date, licence, version rules | The registry itself, or [deps.dev](https://deps.dev) (CC BY 4.0) |
+| Copyleft direct dependencies, finalists only | npm, Packagist and PyPI. Dependencies of dependencies are not checked |
 | Known vulnerabilities in the latest version | [OSV](https://osv.dev) |
 | Stars gained in 30 days, finalists only | [trendrepo.dev](https://trendrepo.dev) |
 | Star history (the link behind the number) | [star-history.com](https://www.star-history.com) |

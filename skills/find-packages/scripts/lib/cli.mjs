@@ -5,7 +5,7 @@ import { ECOSYSTEMS, KINDS, SOURCES, sourceById } from './sources/index.mjs';
 import { profile } from './profile.mjs';
 import { search } from './search.mjs';
 import { http } from './http.mjs';
-import { addTrend } from './evidence.mjs';
+import { addParts, addTrend } from './evidence.mjs';
 import { score } from './score.mjs';
 import { loadRun, saveRun } from './runs.mjs';
 import { shortlist, table } from './print.mjs';
@@ -16,12 +16,14 @@ const USAGE = `Usage: node scout.mjs <command>
 
   profile  what this project uses, the filters in force and earlier decisions
   search --need "<what is missing>" --query "<short phrase>" [--query ...] [--kinds package,repo,image,skill,plugin,mcp] [--ecosystems php,node] [--limit 30]
+  search --add <id> --query "<other phrase>" [--query ...] [--kinds ...]   adds to an earlier search
   report --run <id> --fit "<number>=<0 to 5> <reason>" [--fit ...]
   decide --run <id> --install <table rows, e.g. 1,3> | --none [--note "<why>"]
   sources  every source and whether it is switched on`;
 
 const OPTIONS = {
   need: { type: 'string' },
+  add: { type: 'string' },
   query: { type: 'string', multiple: true },
   kinds: { type: 'string', default: 'package' },
   ecosystems: { type: 'string' },
@@ -74,7 +76,8 @@ const commands = {
   },
 
   async search(env, opts) {
-    if (!opts.need) throw new Error('Say what the project is missing: --need "<one sentence>"');
+    const before = opts.add ? loadRun(env, opts.add) : undefined;
+    if (!opts.need && !before) throw new Error('Say what the project is missing: --need "<one sentence>"');
     if (!opts.query?.length) throw new Error('Give at least one short search phrase: --query "<two or three words>"');
     const project = profile(env.cwd);
     const ecosystems = opts.ecosystems ? list(opts.ecosystems, ECOSYSTEMS, '--ecosystems') : project.ecosystems;
@@ -84,12 +87,15 @@ const commands = {
     const sources = SOURCES.filter((s) => scout.uses(s) && [...s.kinds, ...(s.vouchesFor || [])].some((k) => kinds.includes(k)) && (!s.ecosystem || ecosystems.includes(s.ecosystem)));
     const limit = Number(opts.limit);
     if (!Number.isInteger(limit) || limit < 1 || limit > 60) throw new Error('--limit must be a whole number from 1 to 60');
-    const { asked, dropped, problems, candidates } = await search(env, { queries: opts.query, sources, filters: scout.filters, limit, kinds, ecosystems });
-    const run = { id: newId(env, opts), need: opts.need, queries: opts.query, uses: project.uses, asked, dropped, problems, candidates: candidates.map((c, i) => ({ ...c, id: i + 1 })) };
-    saveRun(env, run);
+    const { asked, dropped, problems, candidates: found } = await search(env, { queries: opts.query, sources, filters: scout.filters, limit, kinds, ecosystems });
+    const old = before?.candidates || [];
+    const known = new Set(old.map((c) => `${c.source} ${c.name}`));
+    const candidates = found.filter((c) => !known.has(`${c.source} ${c.name}`)).map((c, i) => ({ ...c, id: old.length + i + 1 }));
+    const run = { id: before?.id || newId(env, opts), need: before?.need || opts.need, queries: opts.query, uses: project.uses, asked, dropped, problems, candidates };
+    saveRun(env, before ? { ...run, queries: [...before.queries, ...opts.query], asked: together(before.asked, asked), candidates: [...old, ...candidates] } : run);
     const failed = [...asked.filter((a) => !a.ok).map((a) => `${sourceById(a.id).name}: ${a.error}`), ...problems];
     const earlier = scout.decisions().slice(0, 5);
-    env.out([`Run: ${run.id}`, earlier.length && `Earlier decisions in ${FILE}:\n${earlier.join('\n')}`, failed.length && `Sources that failed:\n${failed.join('\n')}`, shortlist(run),
+    env.out([`Run: ${run.id}`, earlier.length && `Earlier decisions in ${FILE}:\n${earlier.join('\n')}`, failed.length && `Sources that failed:\n${failed.join('\n')}`, before && !candidates.length ? 'Nothing new: every result was already in this search.' : shortlist(run),
       dropped.length && `Left out: ${dropped.slice(0, SHOW_DROPPED).map((d) => `${d.name} (${d.reason})`).join(', ')}${dropped.length > SHOW_DROPPED ? ` and ${dropped.length - SHOW_DROPPED} more` : ''}`].filter(Boolean).join('\n\n'));
   },
 
@@ -99,7 +105,8 @@ const commands = {
     const rows = judged(run, opts.fit, scout.filters, env.now()).filter((r) => r.fit >= scout.filters.minFit).sort((a, b) => b.score - a.score).slice(0, scout.filters.results);
     if (!rows.length) throw new Error('No candidate fits well enough to recommend. Search again with other --query phrases or --kinds, or tell the user nothing suitable was found.');
     saveRun(env, { ...run, rows: rows.map((r) => r.c.id) });
-    await addTrend(http(env), rows.map((r) => r.c));
+    const web = http(env);
+    await Promise.all([addTrend(web, rows.map((r) => r.c)), addParts(web, rows.map((r) => r.c))]);
     const result = table(rows);
     scout.addSearch({ id: run.id, date: today(env), need: clean(run.need, 200), body: `${summary(run)}\n\n${result}` });
     env.out(`${result}\n\nInstall commands:\n${rows.map((r, i) => `${i + 1}. ${r.c.install}`).join('\n')}\n\nSaved in ${FILE}. Ask the user which rows to install, then run: decide --run ${run.id} --install <rows> (or --none)`);
@@ -121,6 +128,8 @@ const commands = {
   },
 };
 
+/** Which sources answered, over both searches. */
+const together = (a, b) => [...new Map([...a, ...b].map((x) => [x.id, x])).keys()].map((id) => { const both = [...a, ...b].filter((x) => x.id === id); return { ...both.at(-1), ok: both.every((x) => x.ok) }; });
 const newId = (env, { need, query }) => `${env.now().getTime().toString(36)}-${createHash('sha256').update([need, ...query].join('\n')).digest('hex').slice(0, 4)}`;
 const today = (env) => env.now().toISOString().slice(0, 10);
 const summary = (run) => {
