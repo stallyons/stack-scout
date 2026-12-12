@@ -75,7 +75,7 @@ test('Best of JS is asked in Node projects', async (t) => {
   };
   const w = setup(t, responses, { 'package.json': {} });
   const { text } = await w.scout('search', '--need', 'x', '--query', 'pdf', '--kinds', 'package,repo');
-  assert.match(text, /repo parallax\/jsPDF .*listed in Best of JS/);
+  assert.match(text, /package jspdf .*listed in Best of JS/);
   const php = setup(t, responses);
   await php.scout('search', '--need', 'x', '--query', 'pdf', '--kinds', 'package,repo');
   assert.equal(php.asked('bestofjs.org'), false);

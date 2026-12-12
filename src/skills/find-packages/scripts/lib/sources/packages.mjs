@@ -32,9 +32,12 @@ export const packagist = {
 export const npm = {
   id: 'npm', name: 'npm', site: 'https://www.npmjs.com', kinds: ['package'], ecosystem: 'node',
   osv: 'npm', signal: { unit: 'downloads a week', strong: 1e6 },
-  async details(http, { name }) {
-    const p = await http.json(`https://registry.npmjs.org/${name}/latest`);
-    return { licence: typeof p.license === 'string' ? p.license : undefined, requires: { ...p.engines, ...p.peerDependencies }, deprecated: Boolean(p.deprecated), brings: Object.keys(p.dependencies || {}) };
+  async details(http, { name, popularity }) {
+    const [p, week] = await Promise.all([
+      http.json(`https://registry.npmjs.org/${name}/latest`),
+      popularity === undefined ? http.json(`https://api.npmjs.org/downloads/point/last-week/${name}`).catch(() => ({})) : {},
+    ]);
+    return { version: p.version, popularity: week.downloads, licence: typeof p.license === 'string' ? p.license : undefined, requires: { ...p.engines, ...p.peerDependencies }, deprecated: Boolean(p.deprecated), brings: Object.keys(p.dependencies || {}) };
   },
   async search(http, query) {
     const { objects } = await http.json(`https://registry.npmjs.org/-/v1/search?text=${q(query)}&size=60`);
