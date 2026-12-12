@@ -15,6 +15,16 @@
       "homepage": "https://github.com/stallyons/stack-scout",
       "repository": "https://github.com/stallyons/stack-scout",
       "license": "MIT",
+      "keywords": [
+        "packages",
+        "dependencies",
+        "open-source",
+        "discovery",
+        "recommendations",
+        "mcp",
+        "agent-skills",
+        "docker"
+      ],
       "source": {
         "source": "url",
         "url": "https://github.com/stallyons/stack-scout.git"

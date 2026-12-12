@@ -15,6 +15,14 @@
   },
   "homepage": "https://github.com/stallyons/stack-scout",
   "keywords": [
+    "packages",
+    "dependencies",
+    "open-source",
+    "discovery",
+    "recommendations",
+    "mcp",
+    "agent-skills",
+    "docker",
     "pi-package"
   ],
   "main": ".opencode/plugins/stack-scout.js",

@@ -1,9 +1,37 @@
+<p align="center"><img src="assets/icon.png" width="112" alt=""></p>
+
 # Stack Scout
 
-Finds free, popular and reputable open-source packages, GitHub repos, agent skills, agent plugins, MCP servers and Docker images that fit the current project, ranks the 10 best in a comparison table, and asks which to install.
+[![tests](https://github.com/stallyons/stack-scout/actions/workflows/tests.yml/badge.svg)](https://github.com/stallyons/stack-scout/actions/workflows/tests.yml)
+[![validate](https://github.com/stallyons/stack-scout/actions/workflows/validate.yml/badge.svg)](https://github.com/stallyons/stack-scout/actions/workflows/validate.yml)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-<!-- REPLACE: one paragraph. What this package does, who it is for, and what it never does
-     (for example "never pushes to git" or "reads files only"). Delete this comment. -->
+Your coding agent recommends the library it remembers. Stack Scout makes it look.
+
+Ask for something your project is missing. The agent searches 19 free sources, checks licence, upkeep and known vulnerabilities, ranks up to 10 candidates for **your** project in one table, and asks which to install.
+
+| It finds | In |
+|---|---|
+| Packages for Node, PHP, Python, Go, .NET, Java, Ruby and Rust | npm, Packagist, PyPI, pkg.go.dev, NuGet, Maven Central, RubyGems, crates.io |
+| Repositories and self-hosted software | GitHub, awesome lists, awesome-selfhosted, OpenAlternative, Best of JS |
+| Docker images | Docker Hub |
+| Agent skills, agent plugins and MCP servers | skills.sh, the Claude plugin directory, GitHub, the MCP Registry, awesome-mcp-servers |
+
+Everything is free: the sources need no account, and only candidates with an open-source licence (or an unknown one, clearly marked) are shown.
+
+## Example
+
+> We must email the customer a PDF invoice after payment. Find the best free package.
+
+In a Laravel 12 shop, part of the answer looked like this on 2026-12-12:
+
+| # | Name | Score | Fit | Popularity | Licence | Updated | Known issues | Why it fits |
+|---|---|---|---|---|---|---|---|---|
+| 1 | barryvdh/laravel-dompdf | 93 | 5/5 | 139M downloads | MIT, brings in dompdf/dompdf: LGPL-2.1 (copyleft) | 2026-07 | no known issues | Turns a Blade view into a PDF you can attach to a mail; nothing extra on the server |
+| 2 | spatie/laravel-pdf | 92 | 5/5 | 11M downloads | MIT | 2026-11 | no known issues | You choose the engine: Chrome for modern CSS, or DOMPDF |
+| 3 | spatie/browsershot | 79 | 3/5 | 50M downloads | MIT | 2026-12 | no known issues | Needs Chrome and Node on the server |
+
+The agent then names its pick and the trade-off, and waits for your choice.
 
 ## Install
 
@@ -125,22 +153,47 @@ qwen extensions install stallyons/stack-scout
 
 Ask your agent in plain language. Requests like these load the skills:
 
-<!-- REPLACE: 3 to 5 real prompts taken from the should_trigger: true entries in src/skills/*/evals/triggers.json. -->
-- "REPLACE: example request"
-- "REPLACE: example request"
+- "Before I write my own rate limiter for this FastAPI service, does something already exist?"
+- "Find me an open source alternative to Google Analytics that we can self host."
+- "Is there an MCP server for Jira so you can read our tickets?"
+- "Recommend a .NET library for background jobs, it has to be free."
+- "moment.js is deprecated, what should we replace it with in this project?"
+
+### How it decides
+
+1. The agent reads your manifests and code, and puts the need in one sentence.
+2. A bundled script asks the sources and removes what is archived, abandoned, not updated for long or not open source.
+3. The agent judges how well each candidate **fits** your project, from 0 to 5.
+4. The script computes the score: half fit, then popularity, reputation and upkeep. Known vulnerabilities cost points.
+
+Popularity is compared within a source only, because a million npm downloads and a million Docker pulls mean different things. The details are in [sources.md](src/skills/find-packages/references/sources.md).
+
+### The file in your project
+
+The first search creates `stack-scout.md` in your project. It holds:
+
+- **Filters** you can edit: number of results, minimum fit, maximum age, copyleft licences (`show`, `weak` or `hide`), unknown licences.
+- **Sources** you can switch off one by one.
+- **Every search** with its table and your decision, so the next session does not ask again.
+
+Commit it, and the whole team works with the same filters and knows why a package was chosen.
 
 ## Configuration and secrets
 
-<!-- REPLACE: list every setting and where it is read from. Secrets never go in files:
-     Claude Code uses userConfig with "sensitive": true; Gemini CLI uses settings with "sensitive": true.
-     Write "None." if there are none. -->
-None.
+All settings are in `stack-scout.md`. Nothing else is required. Two environment variables are optional:
+
+| Variable | Effect |
+|---|---|
+| `GITHUB_TOKEN` or `GH_TOKEN` | Raises GitHub's limit of 10 searches a minute. Sent to api.github.com only. A token without any scope is enough |
+| `STACK_SCOUT_CACHE` | Folder for searches and large lists. Default: the system's temporary folder |
 
 ## Permissions and network access
 
-<!-- REPLACE: tools pre-approved through allowed-tools, hooks that run and when, hosts contacted.
-     Write "No network access. No hooks." if that is true. -->
-No network access. No hooks.
+- **Network:** the script sends your search phrases, and the names of packages it found, to the public sources listed in [sources.md](src/skills/find-packages/references/sources.md). Your code, your file names and your dependency list stay on your machine. There is no telemetry.
+- **Files:** it writes `stack-scout.md` in your project, and its cache in the temporary folder.
+- **Installing:** the script never installs anything. The agent runs an install command only for rows you chose.
+- **Hooks and background processes:** none.
+- **Needs:** Node.js 20 or later. Without it, the agent can query the sources itself with the addresses in the skill.
 
 ## Compatibility
 
@@ -164,13 +217,16 @@ No network access. No hooks.
 
 ## Development
 
-This project was generated with [aipsb](https://github.com/stallyons/ai-plugin-skill-builder). Edit files under `src/` only; everything else is generated.
+Edit files under `src/`, `tests/` and `docs/`. The folder `skills/` and the manifests are generated. [CONTRIBUTING.md](CONTRIBUTING.md) explains the layout, the tests and how to add a source.
 
 ```bash
-npm run build      # emit every target's files from src/
-npm run validate   # strict checks: spec, manifests, budgets, secrets
-npm run release -- patch   # bump every manifest and CHANGELOG (no git operations)
+node tests/run.mjs                   # tests, no network needed
+node tests/live/check-sources.mjs    # asks every source one real question
+npm run build                        # writes every agent's files from src/
+npm run validate                     # strict checks
 ```
+
+Built with the [AI Plugin & Skill Builder](https://github.com/stallyons/ai-plugin-skill-builder-boilerplate).
 
 ## Version and changelog
 
@@ -184,4 +240,3 @@ See [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 MIT. Copyright (c) 2026 Stallyons Technologies. See [LICENSE](LICENSE).
 
-Homepage: https://github.com/stallyons/stack-scout

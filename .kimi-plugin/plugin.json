@@ -7,6 +7,16 @@
   },
   "homepage": "https://github.com/stallyons/stack-scout",
   "license": "MIT",
+  "keywords": [
+    "packages",
+    "dependencies",
+    "open-source",
+    "discovery",
+    "recommendations",
+    "mcp",
+    "agent-skills",
+    "docker"
+  ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Stack Scout",

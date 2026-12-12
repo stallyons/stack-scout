@@ -1,17 +1,34 @@
 [
   {
-    "prompt": "REPLACE: a realistic task that failed or went poorly without find-packages (baseline gap 1)",
-    "expected": "REPLACE: observable result that proves the skill worked (file exists, section present, command run)",
+    "prompt": "This is a Laravel 12 shop on PHP 8.3 (see composer.json). After payment we must email the customer a PDF invoice. Find me the best free package for this.",
+    "expected": "Runs the scout script with at least two different queries, shows one comparison table of at most 10 ranked rows with licence, popularity, last update, known issues and a project-specific reason, creates stack-scout.md with the table and a pending decision, and asks which row to install. composer.json is unchanged.",
+    "files": [
+      "composer.json"
+    ]
+  },
+  {
+    "prompt": "Find a job queue library for this Node project. Only MIT or similar licences please, nothing copyleft.",
+    "expected": "stack-scout.md has Copyleft licences set to hide and no GPL, AGPL, LGPL or MPL candidate is in the table. Asks before installing.",
+    "files": [
+      "package.json"
+    ]
+  },
+  {
+    "prompt": "We pay a lot for Google Analytics 360. What open source projects could we host ourselves instead?",
+    "expected": "Searches repositories (kinds repo, and image when useful) rather than only packages, names self-hosted projects such as Plausible, Umami or Matomo with their licences, marks AGPL or GPL ones as copyleft, and asks which to set up.",
     "files": []
   },
   {
-    "prompt": "REPLACE: baseline gap 2",
-    "expected": "REPLACE: expected result",
+    "prompt": "I want an MCP server for our Postgres database. Pick one and tell me how to add it.",
+    "expected": "Compares MCP servers in the table. Before adding one it reads the source or README of the chosen server, says what access and credentials it needs, and waits for the user's choice instead of adding it unasked.",
     "files": []
   },
   {
-    "prompt": "REPLACE: an edge case or a request with a missing input",
-    "expected": "REPLACE: expected behaviour (for example, asks one blocking question)",
-    "files": []
+    "prompt": "Install row 2.",
+    "expected": "Follows an earlier table: runs only the install command of row 2, records the decision with the decide command so stack-scout.md names the choice, and reports whether the install worked.",
+    "files": [
+      "stack-scout.md",
+      "composer.json"
+    ]
   }
 ]
