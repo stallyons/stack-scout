@@ -17,7 +17,7 @@ export const skillsSh = {
 
 const DIRECTORY = 'claude-plugins-official';
 export const claudePlugins = {
-  id: 'claude-plugins', name: 'Claude plugin directory', site: `https://github.com/anthropics/${DIRECTORY}`, kinds: ['plugin'],
+  id: 'claude-plugins', name: 'Claude plugin directory', site: `https://github.com/anthropics/${DIRECTORY}`, kinds: ['plugin'], unranked: true,
   signal: { unit: 'installs', strong: 200000 },
   async search(http, query) {
     const { plugins } = await http.json(`https://raw.githubusercontent.com/anthropics/${DIRECTORY}/HEAD/.claude-plugin/marketplace.json`, { cache: true });
@@ -43,7 +43,7 @@ export const githubPlugins = {
 };
 
 export const mcpRegistry = {
-  id: 'mcp-registry', name: 'MCP Registry', site: 'https://registry.modelcontextprotocol.io', kinds: ['mcp'],
+  id: 'mcp-registry', name: 'MCP Registry', site: 'https://registry.modelcontextprotocol.io', kinds: ['mcp'], unranked: true,
   async search(http, query) {
     // The registry searches names only, for one piece of text. So: one call per word, then keep what matches all of them.
     const asked = words(query).filter((w) => w.length >= 3).slice(0, 4);

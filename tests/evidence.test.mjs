@@ -117,3 +117,29 @@ test('a used-up GitHub limit is explained, with what to do', async (t) => {
   const { text } = await w.scout('search', '--need', 'x', '--query', 'pdf');
   assert.match(text, /GitHub.*limit.*GITHUB_TOKEN/);
 });
+
+test('an old release in a repository that is still worked on is not called unmaintained', async (t) => {
+  const version = { versionKey: { system: 'MAVEN', name: 'org.x:auth', version: '5.1' } };
+  const w = world({
+    files: { 'pom.xml': '<project/>' },
+    responses: {
+      [GH]: github({}, [{ full_name: 'x/auth' }]), 'api.deps.dev/v3/projects/github.com/x/auth:packageversions': { versions: [version] },
+      'api.deps.dev/v3/systems/maven/': { licenses: ['Apache-2.0'], publishedAt: '2021-11-01T00:00:00Z' },
+    },
+  });
+  t.after(w.clean);
+  const { text } = await w.scout('search', '--need', 'x', '--query', 'auth');
+  assert.match(line(text, 'org.x:auth'), /Apache-2\.0 \| updated 2026-11/);
+});
+
+test('one repository with many packages takes at most two places, for what other packages build on', async (t) => {
+  const repository = 'https://github.com/d/react-pdf';
+  const w = world({ files: { 'package.json': {} }, responses: {
+    'registry.npmjs.org/-/v1/search': npm(...['types', 'fns', 'svg', 'font'].map((n) => ({ name: `@rp/${n}`, weekly: 11e6, dependents: 60, links: { repository } })), ...Array.from({ length: 25 }, (_, i) => ({ name: `addon-${i}`, weekly: 10 })), { name: '@rp/renderer', weekly: 4e6, dependents: 900, links: { repository } }, { name: 'other', weekly: 5 }),
+  } });
+  t.after(w.clean);
+  const { text } = await w.scout('search', '--need', 'x', '--query', 'react pdf');
+  assert.equal([...text.matchAll(/package @rp/g)].length, 2);
+  assert.match(text, /package @rp\/renderer/);
+  assert.match(text, /package other/);
+});

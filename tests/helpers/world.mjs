@@ -53,7 +53,7 @@ export function world({ files = {}, responses = {}, vars = {} } = {}) {
 }
 
 export const packagist = (...rows) => ({ results: rows.map((r) => ({ url: `https://packagist.org/packages/${r.name}`, description: '', repository: '', downloads: 0, favers: 0, ...r })), total: rows.length });
-export const npm = (...rows) => ({ objects: rows.map(({ weekly = 0, ...p }) => ({ downloads: { weekly, monthly: weekly * 4 }, dependents: 0, package: { version: '1.0.0', license: 'MIT', date: '2026-11-01T00:00:00Z', links: {}, publisher: { username: 'someone' }, ...p } })), total: rows.length });
+export const npm = (...rows) => ({ objects: rows.map(({ weekly = 0, dependents = 0, ...p }) => ({ downloads: { weekly, monthly: weekly * 4 }, dependents, package: { version: '1.0.0', license: 'MIT', date: '2026-11-01T00:00:00Z', links: {}, publisher: { username: 'someone' }, ...p } })), total: rows.length });
 /** The scout command for one candidate, found by name in the shortlist. */
 export const idOf = (text, name) => {
   const line = text.split('\n').find((l) => new RegExp(`^\\[(\\d+)\\] .*${name.replace(/[/.]/g, '\\$&')}( |$)`).test(l));

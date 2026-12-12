@@ -37,10 +37,10 @@ export const npm = {
     return { requires: { ...p.engines, ...p.peerDependencies }, deprecated: Boolean(p.deprecated) };
   },
   async search(http, query) {
-    const { objects } = await http.json(`https://registry.npmjs.org/-/v1/search?text=${q(query)}&size=20`);
-    return objects.map(({ package: p, downloads }) => ({
+    const { objects } = await http.json(`https://registry.npmjs.org/-/v1/search?text=${q(query)}&size=60`);
+    return objects.map(({ package: p, downloads, dependents }) => ({
       name: p.name, url: p.links?.npm || `https://www.npmjs.com/package/${p.name}`, repo: p.links?.repository, description: p.description,
-      licence: p.license, version: p.version, updated: p.date, popularity: downloads?.weekly, install: `npm install ${p.name}`,
+      licence: p.license, version: p.version, updated: p.date, popularity: downloads?.weekly, dependents: Number(dependents) || 0, install: `npm install ${p.name}`,
     }));
   },
 };

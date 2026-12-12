@@ -37,7 +37,7 @@ const repository = (name, description, listedBy) => ({
 });
 
 export const awesome = {
-  id: 'awesome', name: 'Awesome lists', site: 'https://github.com/sindresorhus/awesome', kinds: ['repo'], vouchesFor: ['package'], curated: true,
+  id: 'awesome', name: 'Awesome lists', site: 'https://github.com/sindresorhus/awesome', kinds: ['repo'], vouchesFor: ['package'], curated: true, unranked: true,
   /** The list for each language of the project, and the lists for topics the query names, such as "laravel". */
   async search(http, query, { ecosystems, kinds }) {
     const jobs = ecosystems.map((e) => listed(http, e, query));
@@ -71,7 +71,7 @@ async function topics(http, query) {
 
 const SELFHOSTED = 'awesome-selfhosted';
 export const selfhosted = {
-  id: 'selfhosted', name: SELFHOSTED, site: 'https://awesome-selfhosted.net', kinds: ['repo'], curated: true,
+  id: 'selfhosted', name: SELFHOSTED, site: 'https://awesome-selfhosted.net', kinds: ['repo'], curated: true, unranked: true,
   async search(http, query) {
     const list = entries(await http.text(`${RAW}${SELFHOSTED}/${SELFHOSTED}/HEAD/README.md`, { cache: true }));
     return pick(list, query).slice(0, 20).map((e) => {
@@ -85,7 +85,7 @@ export const selfhosted = {
 };
 
 export const openAlternative = {
-  id: 'openalternative', name: 'OpenAlternative', site: 'https://openalternative.co', kinds: ['repo'], curated: true,
+  id: 'openalternative', name: 'OpenAlternative', site: 'https://openalternative.co', kinds: ['repo'], curated: true, unranked: true,
   /** The site lists which product each tool replaces; the repository is on the page of the tool. */
   async search(http, query) {
     const list = entries(await http.text('https://openalternative.co/llms.txt', { cache: true })).filter((e) => e.under.startsWith('Tools'));
@@ -113,7 +113,7 @@ async function throughPages(http, list, address, repoOf, listedBy) {
 
 const MCP = 'awesome-mcp-servers';
 export const awesomeMcp = {
-  id: 'awesome-mcp', name: MCP, site: `https://github.com/punkpeye/${MCP}`, kinds: ['mcp'], curated: true,
+  id: 'awesome-mcp', name: MCP, site: `https://github.com/punkpeye/${MCP}`, kinds: ['mcp'], curated: true, unranked: true,
   async search(http, query) {
     const list = entries(await http.text(`${RAW}punkpeye/${MCP}/HEAD/README.md`, { cache: true }));
     return pick(list, query).filter((e) => githubName(e.url)).slice(0, 60).map((e) => ({

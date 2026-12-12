@@ -27,9 +27,10 @@ export async function addEvidence(web, candidates) {
     attempt(GITHUB, () => addHealth(web, result)),
     attempt('OSV (known issues)', () => addIssues(web, result)),
   ]);
-  return { candidates: result, problems };
+  return { candidates: result.map((c) => ({ ...c, updated: later(c.updated, c.pushed) })), problems };
 }
 
+const later = (a, b) => (!a || new Date(b) > new Date(a) ? b || a : a);
 const known = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== ''));
 
 async function inParallel(items, work) {
@@ -65,7 +66,7 @@ async function addHealth(web, candidates, alone = ALONE) {
     c.archived = r.archived;
     const named = r.license?.spdx_id;
     if (!c.licence && named && named !== 'NOASSERTION') c.licence = named;
-    if (!c.updated || new Date(r.pushed_at) > new Date(c.updated)) c.updated = r.pushed_at;
+    c.pushed = r.pushed_at;
   }
 }
 
