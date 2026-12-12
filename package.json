@@ -1,13 +1,13 @@
 {
   "name": "stack-scout",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Finds free, popular and reputable open-source packages, GitHub repos, agent skills, agent plugins, MCP servers and Docker images that fit the current project, ranks the 10 best in a comparison table, and asks which to install.",
   "private": true,
   "type": "module",
   "license": "MIT",
   "author": {
-    "name": "Stallyons Technologies",
-    "url": "https://github.com/stallyons"
+    "name": "STALLYONS TECHNOLOGIES",
+    "url": "https://www.stallyons.com"
   },
   "repository": {
     "type": "git",
@@ -15,6 +15,14 @@
   },
   "homepage": "https://github.com/stallyons/stack-scout",
   "keywords": [
+    "packages",
+    "dependencies",
+    "open-source",
+    "discovery",
+    "recommendations",
+    "mcp",
+    "agent-skills",
+    "docker",
     "pi-package"
   ],
   "main": ".opencode/plugins/stack-scout.js",

@@ -10,7 +10,14 @@ Do not open a public issue. Report privately through GitHub's private vulnerabil
 https://github.com/stallyons/stack-scout/security/advisories/new
 
 Include the affected version, the file or skill involved, steps to reproduce and the impact you see.
-You should get a first reply within 7 days.
+
+We will:
+
+- acknowledge your report within **7 days**;
+- share an assessment within **14 days**;
+- for high or critical issues, publish a fix and an advisory within **30 days**.
+
+We credit reporters who wish to be named.
 
 ## What counts as a vulnerability here
 

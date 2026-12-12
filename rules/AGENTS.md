@@ -2,20 +2,13 @@
 
 # Stack Scout
 
-Finds free, popular and reputable open-source packages, GitHub repos, agent skills, agent plugins, MCP servers and Docker images that fit the current project, ranks the 10 best in a comparison table, and asks which to install.
-
-<!-- This file is shipped to the people who install the plugin: it becomes AGENTS.md (Codex, Copilot, Cursor, Hermes),
-     rules/AGENTS.md (Antigravity) and GEMINI.md (Gemini CLI), which their agent loads on every session. Write it for
-     that agent: which skills to reach for and the few rules that always apply. Keep it under 40 lines; put workflows
-     in skills. Notes for people developing this plugin belong in README.md or CONTRIBUTING.md, not here.
-     Delete this comment before release. -->
+Finds free open-source packages, GitHub repositories, Docker images, agent skills, agent plugins and MCP servers that fit the current project.
 
 ## Skills in this plugin
 
-<!-- REPLACE: one line per skill: `skill-name`: when to use it. -->
-- `REPLACE-skill-name`: REPLACE: when to use it.
+- `find-packages`: use it when the user wants a library, tool, service or open-source alternative, asks what to use, or is about to build something that probably exists already.
 
 ## Rules
 
-<!-- REPLACE: up to 5 rules that hold whenever these skills are in use, or delete this section. -->
-- REPLACE: rule
+- `stack-scout.md` in the project root holds the user's filters, sources and earlier decisions. Read it before recommending a dependency, and respect its decisions.
+- Install only what the user chose from the comparison table.

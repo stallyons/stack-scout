@@ -1,0 +1,3 @@
+# Popularity is a log scale against each source's own strong value
+
+Weekly npm downloads, Packagist totals, GitHub stars and Docker pulls measure different things on different scales. Ranking positions would throw away size, and raw numbers would let Docker pulls bury everything. Each signal is turned into 0 to 1 with a logarithm, where 1 means "strong for this source" (for example one million weekly npm downloads). Each strong value stands next to its source in `lib/sources/`, so adding a source touches one place. They are rules of thumb, not registry standards. Sources without a signal use the stars of the repository behind the candidate; with neither, popularity is shown as unknown and scored low rather than guessed.
