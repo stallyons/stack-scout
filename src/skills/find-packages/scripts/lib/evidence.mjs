@@ -1,15 +1,17 @@
 // Complete the facts about the shortlist: release details, repository health and known vulnerabilities.
 // A fact that could not be fetched stays missing and is shown as unknown. It is never assumed to be fine.
 import { sourceById } from './sources/index.mjs';
+import { githubName } from './text.mjs';
 
 const AT_ONCE = 8; // Packagist asks for at most 10 requests in parallel
 const ALONE = 5; // single repository lookups: anonymous callers get 60 an hour
 const API = 'https://api.github.com';
 
-/** "git+ssh://git@github.com/Acme/Thing.git" -> "Acme/Thing" */
-export function githubName(url) {
-  const m = /github\.com[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[/#?]|$)/i.exec(String(url ?? ''));
-  return m ? `${m[1]}/${m[2]}` : undefined;
+const GITHUB = 'GitHub (stars, licence, upkeep)';
+
+/** Stars for candidates whose source has no numbers, so that the shortlist is not cut blindly. */
+export async function addStars(web, candidates) {
+  try { await addHealth(web, candidates, 0); return []; } catch (e) { return [`${GITHUB}: ${e.message}`]; }
 }
 
 export async function addEvidence(web, candidates) {
@@ -20,9 +22,9 @@ export async function addEvidence(web, candidates) {
     if (!details) return c;
     try { return { ...c, ...known(await details(web, c)) }; } catch { return c; }
   });
-  const result = detailed.map((c) => ({ ...c, github: githubName(c.repo) }));
+  const result = detailed;
   await Promise.all([
-    attempt('GitHub (stars, licence, upkeep)', () => addHealth(web, result)),
+    attempt(GITHUB, () => addHealth(web, result)),
     attempt('OSV (known issues)', () => addIssues(web, result)),
   ]);
   return { candidates: result, problems };
@@ -40,8 +42,9 @@ async function inParallel(items, work) {
 }
 
 /** One search call answers for up to 100 repositories. Renamed ones are missing from it and are asked for one by one. */
-async function addHealth(web, candidates) {
-  const names = [...new Set(candidates.map((c) => c.github?.toLowerCase()).filter(Boolean))];
+async function addHealth(web, candidates, alone = ALONE) {
+  for (const c of candidates) c.github = githubName(c.repo);
+  const names = [...new Set(candidates.filter((c) => !c.githubId).map((c) => c.github?.toLowerCase()).filter(Boolean))].slice(0, 100);
   if (!names.length) return;
   const health = new Map();
   try {
@@ -51,7 +54,7 @@ async function addHealth(web, candidates) {
     if (e.status === 403 || e.status === 429) throw new Error('the limit for anonymous use is reached. Wait a minute, or set GITHUB_TOKEN for a higher limit');
     if (e.status !== 422) throw e;
   }
-  await Promise.all(names.filter((n) => !health.has(n)).slice(0, ALONE).map(async (n) => {
+  await Promise.all(names.filter((n) => !health.has(n)).slice(0, alone).map(async (n) => {
     try { health.set(n, await web.json(`${API}/repos/${n}`)); } catch { /* stays unknown */ }
   }));
   for (const c of candidates) {
@@ -64,6 +67,13 @@ async function addHealth(web, candidates) {
     if (!c.licence && named && named !== 'NOASSERTION') c.licence = named;
     if (!c.updated || new Date(r.pushed_at) > new Date(c.updated)) c.updated = r.pushed_at;
   }
+}
+
+/** How many stars each finalist gained in 30 days, from trendrepo.dev. Nice to have: without it the table just says less. */
+export async function addTrend(web, candidates) {
+  await Promise.all(candidates.filter((c) => c.githubId).map(async (c) => {
+    try { c.gained = (await web.json(`https://trendrepo.dev/api/repo/${c.githubId}`)).windows.find((w) => w.key === '30d')?.gained; } catch { /* stays unknown */ }
+  }));
 }
 
 /** Only exact versions are asked about: without one, OSV lists every past problem and makes healthy packages look bad. */

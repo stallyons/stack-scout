@@ -16,6 +16,11 @@ export const github = {
 export const docker = {
   id: 'docker', name: 'Docker Hub', site: 'https://hub.docker.com', kinds: ['image'],
   signal: { unit: 'pulls', strong: 100e6 },
+  async details(http, { name, verified }) {
+    const [space, image] = name.includes('/') ? name.split('/') : ['library', name];
+    const [about, owner] = await Promise.all([http.json(`https://hub.docker.com/v2/repositories/${space}/${image}/`), verified ? {} : http.json(`https://hub.docker.com/v2/orgs/${space}`).catch(() => ({}))]);
+    return { updated: about.last_updated, ...(owner.badge === 'verified_publisher' && { verified: true, badge: 'verified publisher' }) };
+  },
   async search(http, query) {
     const { results } = await http.json(`https://hub.docker.com/v2/search/repositories/?query=${q(query)}&page_size=20`);
     return results.map((r) => ({

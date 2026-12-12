@@ -1,26 +1,29 @@
 // Ask the sources and turn their answers into a shortlist.
 import { http } from './http.mjs';
-import { clean } from './text.mjs';
+import { clean, githubName } from './text.mjs';
 import { popularity } from './score.mjs';
-import { addEvidence } from './evidence.mjs';
+import { addEvidence, addStars } from './evidence.mjs';
+import { sourceById } from './sources/index.mjs';
 import { reasonToDrop } from './filters.mjs';
 
-export async function search(env, { queries, sources, filters, limit }) {
+export async function search(env, { queries, sources, filters, limit, kinds, ecosystems }) {
   const web = http(env);
-  const answers = await Promise.all(sources.map((s) => ask(web, s, queries)));
+  const answers = await Promise.all(sources.map((s) => ask(web, s, queries, { kinds, ecosystems })));
   const dropped = [];
   const keep = (c) => {
     const reason = reasonToDrop(c, filters, env.now());
     if (reason) dropped.push({ name: c.name, reason });
     return !reason;
   };
-  const first = takeTurns(answers.map(({ found }) => unique(found).filter(keep)), limit);
-  const { candidates, problems } = await addEvidence(web, first);
-  return { asked: answers.map(({ found, ...a }) => ({ ...a, found: found.length })), dropped, problems, candidates: candidates.filter(keep) };
+  const lists = merge(answers.map(({ found }) => unique(found))).map((l) => l.filter((c) => kinds.includes(c.kind)));
+  const unmeasured = lists.map((l) => l.filter((c) => !Number.isFinite(c.popularity)));
+  const starless = await addStars(web, takeTurns(unmeasured, 100));
+  const { candidates, problems } = await addEvidence(web, fill(lists.map((l) => l.filter(keep).sort(byPromise)), limit));
+  return { asked: answers.map(({ found, ...a }) => ({ ...a, found: found.length })), dropped, problems: [...new Set([...starless, ...problems])], candidates: withoutTwins(candidates.filter(keep)) };
 }
 
-async function ask(web, source, queries) {
-  const results = await Promise.allSettled(queries.map((query) => source.search(web, query)));
+async function ask(web, source, queries, context) {
+  const results = await Promise.allSettled(queries.map((query) => source.search(web, query, context)));
   const failed = results.find((r) => r.status === 'rejected');
   const found = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []).map((c, position) => ({
     ...c, source: source.id, kind: c.kind || source.kinds[0], position, name: clean(c.name, 120), description: clean(c.description),
@@ -28,12 +31,44 @@ async function ask(web, source, queries) {
   return { id: source.id, ok: !failed, error: failed && clean(failed.reason.message), found };
 }
 
-/** One entry per name, best first: what the source put on top, then what people use. */
+/** Best first: what the source put on top, and what people use. */
+const promise = (c) => 0.6 * (1 - Math.min(c.position, 20) / 20) + 0.4 * popularity(c);
+const byPromise = (a, b) => promise(b) - promise(a) || a.name.localeCompare(b.name);
+
+/** One entry per name, best first. */
 function unique(found) {
   const best = new Map();
   for (const c of found) if (!best.has(c.name) || best.get(c.name).position > c.position) best.set(c.name, c);
-  const order = (c) => 0.6 * (1 - Math.min(c.position, 20) / 20) + 0.4 * popularity(c);
-  return [...best.values()].sort((a, b) => order(b) - order(a) || a.name.localeCompare(b.name));
+  return [...best.values()].sort(byPromise);
+}
+
+const repoOf = (c) => githubName(c.repo)?.toLowerCase();
+
+/** A curated entry vouches for what other sources found in the same repository, and is a candidate only when nobody else found it. */
+function merge(lists) {
+  const all = lists.flat().filter(repoOf);
+  const curated = (c) => Boolean(sourceById(c.source).curated);
+  const vouched = new Map();
+  for (const c of all.filter(curated)) vouched.set(repoOf(c), [...(vouched.get(repoOf(c)) || []), ...c.listedBy]);
+  const keyOf = (c) => `${c.kind} ${repoOf(c)}`;
+  const seen = new Set(all.filter((c) => !curated(c)).map(keyOf));
+  const isNew = (c) => !seen.has(keyOf(c)) && Boolean(seen.add(keyOf(c)));
+  return lists.map((list) => list.filter((c) => !curated(c) || !repoOf(c) || isNew(c))
+    .map((c) => ({ ...c, listedBy: [...new Set([...(c.listedBy || []), ...(vouched.get(repoOf(c)) || [])])] })));
+}
+
+/** A repository next to the package it publishes says the same thing twice, so the package stands for both. */
+function withoutTwins(candidates) {
+  const packaged = new Set(candidates.filter((c) => c.kind === 'package').map(repoOf).filter(Boolean));
+  return candidates.filter((c) => c.kind !== 'repo' || !packaged.has(repoOf(c)));
+}
+
+/** Fill the shortlist. Places taken by twins go to other candidates. */
+function fill(lists, limit) {
+  const picked = takeTurns(lists, limit);
+  const kept = new Set(withoutTwins(picked));
+  const twins = new Set(picked.filter((c) => !kept.has(c)));
+  return twins.size ? fill(lists.map((l) => l.filter((c) => !twins.has(c))), limit) : picked;
 }
 
 /** The sources take turns, so that a source with big numbers cannot push the others out. */

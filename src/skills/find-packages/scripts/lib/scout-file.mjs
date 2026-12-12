@@ -34,16 +34,16 @@ ${FILTERS.map((f) => row([f.name, f.start, f.about])).join('\n')}
 
 ## Sources
 
-${row(['Source', 'Finds', 'Use'])}
-${row(['---', '---', '---'])}
-${SOURCES.map(sourceRow).join('\n')}
+${sourceTable(() => 'yes')}
 
 ## Searches
 `;
 const PLURAL = { package: 'packages', repo: 'repositories', image: 'Docker images', skill: 'agent skills', plugin: 'agent plugins', mcp: 'MCP servers' };
-function sourceRow(s) {
-  return row([s.name, s.ecosystem ? `packages (${s.ecosystem})` : s.kinds.map((k) => PLURAL[k]).join(', '), 'yes']);
+function sourceRow(s, use = 'yes') {
+  return row([s.name, s.kinds.map((k) => PLURAL[k]).join(', ') + (s.ecosystem ? ` (${s.ecosystem})` : ''), use]);
 }
+
+const sourceTable = (use) => [row(['Source', 'Finds', 'Use']), row(['---', '---', '---']), ...SOURCES.map((s) => sourceRow(s, use(s)))].join('\n');
 
 /** Read the file if there is one. The returned object is the only way the rest of the code sees it. */
 export function openScoutFile(dir) {
@@ -64,6 +64,9 @@ export function openScoutFile(dir) {
   const save = () => writeFileSync(file, text.replaceAll('\n', eol));
 
   return {
+    /** "results shown 10, minimum fit 2, ..." */
+    describe: () => FILTERS.map((f) => `${f.name.toLowerCase()} ${setting(f.name, f.type, f.start)}${f.type === months ? ' months' : ''}`).join(', '),
+    sourceTable: () => sourceTable((s) => setting(s.name, USE, 'yes')),
     filters: Object.fromEntries(FILTERS.map((f) => [f.key, setting(f.name, f.type, f.start)])),
     uses: (source) => setting(source.name, USE, 'yes') === 'yes',
 

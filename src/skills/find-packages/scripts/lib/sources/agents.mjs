@@ -1,5 +1,5 @@
 // Things that extend the agent itself: skills, plugins and MCP servers.
-import { matches } from '../text.mjs';
+import { matches, words } from '../text.mjs';
 const q = encodeURIComponent;
 
 export const skillsSh = {
@@ -18,11 +18,26 @@ export const skillsSh = {
 const DIRECTORY = 'claude-plugins-official';
 export const claudePlugins = {
   id: 'claude-plugins', name: 'Claude plugin directory', site: `https://github.com/anthropics/${DIRECTORY}`, kinds: ['plugin'],
+  signal: { unit: 'installs', strong: 200000 },
   async search(http, query) {
     const { plugins } = await http.json(`https://raw.githubusercontent.com/anthropics/${DIRECTORY}/HEAD/.claude-plugin/marketplace.json`, { cache: true });
+    const installs = await http.json(`https://raw.githubusercontent.com/anthropics/${DIRECTORY}/refs/heads/stats/stats/plugin-installs.json`, { cache: true })
+      .then((s) => new Map(s.plugins.map((p) => [p.plugin, p.unique_installs])), () => new Map());
     return plugins.filter((p) => matches(`${p.name} ${p.description} ${p.category}`, query)).map((p) => ({
       name: p.name, url: p.homepage || `https://github.com/anthropics/${DIRECTORY}`, repo: typeof p.source === 'string' ? `https://github.com/anthropics/${DIRECTORY}` : p.source?.url,
-      description: p.description, publisher: p.author?.name, listedBy: [DIRECTORY], install: `claude plugin install ${p.name}@${DIRECTORY}`,
+      description: p.description, popularity: installs.get(`${p.name}@${DIRECTORY}`), publisher: p.author?.name, listedBy: [DIRECTORY], install: `claude plugin install ${p.name}@${DIRECTORY}`,
+    }));
+  },
+};
+
+export const githubPlugins = {
+  id: 'github-plugins', name: 'GitHub topic claude-code-plugin', site: 'https://github.com/topics/claude-code-plugin', kinds: ['plugin'],
+  signal: { unit: 'stars', strong: 20000 },
+  async search(http, query) {
+    const { items } = await http.json(`https://api.github.com/search/repositories?q=${q(`${query} topic:claude-code-plugin archived:false`)}&per_page=20`);
+    return items.map((r) => ({
+      name: r.full_name, url: r.html_url, repo: r.html_url, description: r.description, licence: r.license?.spdx_id, updated: r.pushed_at,
+      popularity: r.stargazers_count, stars: r.stargazers_count, install: `Follow the install section of ${r.html_url}`,
     }));
   },
 };
@@ -30,8 +45,11 @@ export const claudePlugins = {
 export const mcpRegistry = {
   id: 'mcp-registry', name: 'MCP Registry', site: 'https://registry.modelcontextprotocol.io', kinds: ['mcp'],
   async search(http, query) {
-    const { servers } = await http.json(`https://registry.modelcontextprotocol.io/v0/servers?search=${q(query)}&version=latest&limit=30`);
-    return servers.map(({ server: s, _meta: m }) => ({ s, about: m?.['io.modelcontextprotocol.registry/official'] || {} }))
+    // The registry searches names only, for one piece of text. So: one call per word, then keep what matches all of them.
+    const asked = words(query).filter((w) => w.length >= 3).slice(0, 4);
+    const pages = await Promise.all(asked.map((w) => http.json(`https://registry.modelcontextprotocol.io/v0/servers?search=${q(w)}&version=latest&limit=100`)));
+    const servers = [...new Map(pages.flatMap((p) => p.servers).map((s) => [s.server.name, s])).values()];
+    return servers.filter(({ server: s }) => matches(`${s.name} ${s.title || ''} ${s.description}`, query)).map(({ server: s, _meta: m }) => ({ s, about: m?.['io.modelcontextprotocol.registry/official'] || {} }))
       .filter(({ about }) => about.status === 'active')
       .map(({ s, about }) => ({
         name: s.name, url: s.repository?.url || s.websiteUrl || `https://registry.modelcontextprotocol.io/v0/servers?search=${q(s.name)}`, repo: s.repository?.url,

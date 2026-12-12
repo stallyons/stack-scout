@@ -22,16 +22,22 @@ export function short(n) {
   return String(Math.round(n));
 }
 
-const words = (s) => String(s ?? '').toLowerCase().split(/[^\p{L}\p{N}+#]+/u).filter(Boolean);
+export const words = (s) => String(s ?? '').toLowerCase().split(/[^\p{L}\p{N}+#]+/u).filter(Boolean);
+
+/** "invoices" -> "invoice" */
+export const singular = (w) => (w.length > 3 ? w.replace(/s$/, '') : w);
 
 /** True when every word of the query starts a word of the text. A plural also finds the singular. */
 export function matches(text, query) {
   const have = words(text);
-  return words(query).every((w) => {
-    const stem = w.length > 3 ? w.replace(/s$/, '') : w;
-    return have.some((h) => h.startsWith(stem));
-  });
+  return words(query).every((w) => have.some((h) => h.startsWith(singular(w))));
 }
 
 /** "^9|^10" -> "^9 or ^10". Keeps < and >, which `clean` removes, and nothing that is not part of a version rule. */
 export const versionRule = (v) => String(v ?? '').replace(/\s*\|\|?\s*/g, ' or ').replace(/[^\w.^~<>=*+, -]/g, '').slice(0, 60).trim();
+
+/** "git+ssh://git@github.com/Acme/Thing.git" -> "Acme/Thing" */
+export function githubName(url) {
+  const m = /github\.com[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[/#?]|$)/i.exec(String(url ?? ''));
+  return m ? `${m[1]}/${m[2]}` : undefined;
+}

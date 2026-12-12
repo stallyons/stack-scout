@@ -5,7 +5,7 @@ import { licence } from './licence.mjs';
 
 export const signal = (c) => (Number.isFinite(c.popularity) ? `${short(c.popularity)} ${sourceById(c.source).signal.unit}` : 'unknown');
 
-const stars = (c) => (Number.isFinite(c.stars) ? `${short(c.stars)} stars` : undefined);
+const stars = (c) => (Number.isFinite(c.stars) ? `${short(c.stars)} star${c.stars === 1 ? '' : 's'}` : undefined);
 const issues = (c) => {
   if (!sourceById(c.source).osv) return undefined;
   if (c.issues === undefined) return 'issues not checked';
@@ -22,7 +22,7 @@ const RUNTIMES = new Set(['php', 'node', 'python', 'go', 'ruby', 'rust']);
 export function shortlist(run) {
   if (!run.candidates.length) return 'Nothing found. Try shorter or different --query phrases, or other --kinds.';
   return run.candidates.map((c) => {
-    const facts = [Number.isFinite(c.popularity) && c.popularity !== c.stars && signal(c), stars(c), licence(c.licence).label, c.updated && `updated ${String(c.updated).slice(0, 7)}`, issues(c), needs(c, run.uses), sourceById(c.source).name, c.badge];
+    const facts = [Number.isFinite(c.popularity) && c.popularity !== c.stars && signal(c), stars(c), licence(c.licence).label, c.updated && `updated ${String(c.updated).slice(0, 7)}`, issues(c), needs(c, run.uses), !sourceById(c.source).curated && sourceById(c.source).name, c.badge, c.listedBy?.length && `listed in ${c.listedBy.join(', ')}`];
     return `[${c.id}] ${c.kind} ${c.name} | ${facts.filter(Boolean).join(' | ')}\n    ${c.description || 'no description'}`;
   }).join('\n');
 }
@@ -32,7 +32,8 @@ export function table(rows) {
   const line = (cells) => `| ${cells.join(' | ')} |`;
   return [line(head), line(head.map(() => '---')),
     ...rows.map((r, i) => line([
-      i + 1, `[${r.c.name}](${r.c.url})`, r.c.kind, r.score, `${r.fit}/5`, signal(r.c), r.c.github && stars(r.c) ? `[${short(r.c.stars)}](https://www.star-history.com/${r.c.github})` : 'unknown',
-      licence(r.c.licence).label, r.c.updated ? String(r.c.updated).slice(0, 7) : 'unknown', issues(r.c) || 'not checked', clean(r.why, 160),
+      i + 1, `[${r.c.name}](${r.c.url})`, r.c.kind, r.score, `${r.fit}/5`, signal(r.c), r.c.github && stars(r.c) ? `[${short(r.c.stars)}](https://www.star-history.com/${r.c.github})${r.c.gained > 0 ? ` (+${short(r.c.gained)} in 30 days)` : ''}` : 'unknown',
+      licence(r.c.licence).label, r.c.updated ? String(r.c.updated).slice(0, 7) : 'unknown', issues(r.c) || 'not checked',
+      [clean(r.why, 160).replace(/\.$/, ''), r.c.listedBy?.length && `Listed in ${r.c.listedBy.join(', ')}`].filter(Boolean).join('. '),
     ]))].join('\n');
 }
