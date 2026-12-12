@@ -10,6 +10,7 @@ Bug reports, corrections to a source and new sources are welcome.
 | `src/skills/find-packages/scripts/` | The script the agent runs. No dependencies, Node.js 20 or later |
 | `src/skills/find-packages/scripts/lib/sources/` | One object per source |
 | `tests/` | Tests. They drive the command line with recorded answers and never touch the network |
+| `tests/lab/` | Docker lab: real agents, a fake model, no accounts. `node tests/lab/run.mjs claude codex` |
 | `docs/adr/`, `GLOSSARY.md` | Decisions and the words we use |
 | `skills/`, `.claude-plugin/` and the other manifests | Generated from `src/` by `npm run build`. Do not edit |
 
