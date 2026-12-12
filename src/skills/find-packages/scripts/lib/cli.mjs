@@ -9,7 +9,7 @@ import { shortlist, table } from './print.mjs';
 
 const USAGE = `Usage: node scout.mjs <command>
 
-  search --need "<what is missing>" --query "<short phrase>" [--query ...] [--kinds package,repo,image,skill,plugin,mcp] [--ecosystems php,node]
+  search --need "<what is missing>" --query "<short phrase>" [--query ...] [--kinds package,repo,image,skill,plugin,mcp] [--ecosystems php,node] [--limit 30]
   report --run <id> --fit "<number>=<0 to 5> <reason>" [--fit ...]`;
 
 const OPTIONS = {
@@ -17,6 +17,7 @@ const OPTIONS = {
   query: { type: 'string', multiple: true },
   kinds: { type: 'string', default: 'package' },
   ecosystems: { type: 'string' },
+  limit: { type: 'string', default: '30' },
   run: { type: 'string' },
   fit: { type: 'string', multiple: true },
 };
@@ -51,11 +52,14 @@ const commands = {
     const kinds = list(opts.kinds, KINDS, '--kinds');
     if (kinds.includes('package') && !ecosystems.length) throw new Error(`No project files were found here, so say which packages to search: --ecosystems ${ECOSYSTEMS.join(',')}`);
     const sources = SOURCES.filter((s) => s.kinds.some((k) => kinds.includes(k)) && (!s.ecosystem || ecosystems.includes(s.ecosystem)));
-    const { asked, candidates } = await search(env, { queries: opts.query, sources });
-    const run = { id: env.now().getTime().toString(36), need: opts.need, queries: opts.query, asked, candidates: candidates.map((c, i) => ({ ...c, id: i + 1 })) };
+    const limit = Number(opts.limit);
+    if (!Number.isInteger(limit) || limit < 1 || limit > 60) throw new Error('--limit must be a whole number from 1 to 60');
+    const { asked, dropped, candidates } = await search(env, { queries: opts.query, sources, limit });
+    const run = { id: env.now().getTime().toString(36), need: opts.need, queries: opts.query, asked, dropped, candidates: candidates.map((c, i) => ({ ...c, id: i + 1 })) };
     saveRun(env, run);
     const failed = asked.filter((a) => !a.ok).map((a) => `${sourceById(a.id).name}: ${a.error}`);
-    env.out([`Run: ${run.id}`, failed.length && `Sources that failed:\n${failed.join('\n')}`, shortlist(run)].filter(Boolean).join('\n\n'));
+    env.out([`Run: ${run.id}`, failed.length && `Sources that failed:\n${failed.join('\n')}`, shortlist(run),
+      dropped.length && `Left out: ${dropped.map((d) => `${d.name} (${d.reason})`).join(', ')}`].filter(Boolean).join('\n\n'));
   },
 
   async report(env, opts) {

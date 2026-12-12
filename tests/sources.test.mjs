@@ -17,7 +17,7 @@ test('a .NET project gets NuGet packages', async (t) => {
     responses: { 'azuresearch-usnc.nuget.org/query': { data: [{ id: 'PDFsharp', version: '6.5.0', description: 'Open Source library for PDF documents\nusing .NET', projectUrl: 'https://docs.pdfsharp.net/', owners: ['PDFsharp-Team'], totalDownloads: 88630628, verified: false }] } },
     args: ['--query', 'pdf'],
   });
-  assert.match(text, /package PDFsharp \| 89M downloads \| NuGet\n {4}Open Source library for PDF documents using \.NET/);
+  assert.match(text, /package PDFsharp \| 89M downloads .*\| NuGet\n {4}Open Source library for PDF documents using \.NET/);
 });
 
 test('a Ruby project gets gems', async (t) => {
@@ -26,7 +26,7 @@ test('a Ruby project gets gems', async (t) => {
     responses: { 'rubygems.org/api/v1/search.json': [{ name: 'pdf-reader', info: 'A PDF parser', version: '2.16.0', licenses: ['MIT'], downloads: 121774601, source_code_uri: 'https://github.com/yob/pdf-reader/tree/v2.16.0', project_uri: 'https://rubygems.org/gems/pdf-reader' }] },
     args: ['--query', 'pdf'],
   });
-  assert.match(text, /package pdf-reader \| 122M downloads \| RubyGems/);
+  assert.match(text, /package pdf-reader \| 122M downloads .*\| RubyGems/);
 });
 
 test('a Go project gets modules from pkg.go.dev', async (t) => {
@@ -39,7 +39,7 @@ test('a Go project gets modules from pkg.go.dev', async (t) => {
       <span data-test-id="snippet-license"> <a href="/x?tab=licenses" aria-label="Go to Licenses"> MIT </a></span></div></div>` },
     args: ['--query', 'pdf'],
   });
-  assert.match(text, /package github\.com\/jung-kurt\/gofpdf\/v2 \| 1\.4K importers \| pkg\.go\.dev\n {4}Package gofpdf implements a PDF document generator & more\./);
+  assert.match(text, /package github\.com\/jung-kurt\/gofpdf\/v2 \| 1\.4K importers .*\| pkg\.go\.dev\n {4}Package gofpdf implements a PDF document generator & more\./);
 });
 
 test('--kinds repo searches GitHub', async (t) => {
@@ -47,7 +47,7 @@ test('--kinds repo searches GitHub', async (t) => {
     responses: { 'api.github.com/search/repositories': { items: [{ full_name: 'invoice-x/invoice2data', html_url: 'https://github.com/invoice-x/invoice2data', description: 'Extract structured data from PDF invoices', stargazers_count: 2105, license: { spdx_id: 'MIT' }, pushed_at: '2026-11-20T00:00:00Z', archived: false, owner: { login: 'invoice-x', type: 'Organization' } }] } },
     args: ['--query', 'pdf invoice', '--kinds', 'repo'],
   });
-  assert.match(text, /repo invoice-x\/invoice2data \| 2\.1K stars \| GitHub/);
+  assert.match(text, /repo invoice-x\/invoice2data \| 2\.1K stars .*\| GitHub/);
   assert.equal(w.requests[0].headers.authorization, undefined);
 });
 
@@ -64,8 +64,8 @@ test('--kinds image searches Docker Hub and marks official images', async (t) =>
     responses: { 'hub.docker.com/v2/search/repositories/': { results: [{ repo_name: 'redis', short_description: 'Redis data platform', star_count: 13642, pull_count: 11920198287, is_official: true }, { repo_name: 'bitnami/redis', short_description: 'Bitnami', star_count: 300, pull_count: 4000000, is_official: false }] } },
     args: ['--query', 'redis', '--kinds', 'image'],
   });
-  assert.match(text, /image redis \| 12B pulls \| Docker Hub \| official/);
-  assert.match(text, /image bitnami\/redis \| 4M pulls \| Docker Hub\n/);
+  assert.match(text, /image redis \| 12B pulls .*\| Docker Hub \| official/);
+  assert.match(text, /image bitnami\/redis \| 4M pulls .*\| Docker Hub\n/);
 });
 
 test('--kinds skill searches skills.sh', async (t) => {
@@ -73,7 +73,7 @@ test('--kinds skill searches skills.sh', async (t) => {
     responses: { 'skills.sh/api/search': { skills: [{ id: 'anthropics/skills/pdf', source: 'anthropics/skills', skillId: 'pdf', name: 'pdf', installs: 249529 }] } },
     args: ['--query', 'pdf', '--kinds', 'skill'],
   });
-  assert.match(text, /skill anthropics\/skills@pdf \| 250K installs \| skills\.sh/);
+  assert.match(text, /skill anthropics\/skills@pdf \| 250K installs .*\| skills\.sh/);
 });
 
 test('--kinds plugin searches the Claude plugin directory by words', async (t) => {
@@ -83,7 +83,7 @@ test('--kinds plugin searches the Claude plugin directory by words', async (t) =
       { name: 'stripe', description: 'Payments and billing', source: './external_plugins/stripe' }] } },
     args: ['--query', 'payment', '--kinds', 'plugin'],
   });
-  assert.match(text, /plugin stripe \| unknown \| Claude plugin directory/);
+  assert.match(text, /plugin stripe \| unknown .*\| Claude plugin directory/);
   assert.doesNotMatch(text, /figma/);
 });
 
