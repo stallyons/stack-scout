@@ -54,9 +54,10 @@ Inside a session you can also run `/plugin marketplace add` and `/plugin install
 
 ```bash
 codex plugin marketplace add stallyons/stack-scout
+codex plugin add stack-scout@stack-scout
 ```
 
-Then open `/plugins` in a Codex session and install the plugin.
+Codex shows the model only the names of skills. If it does not start by itself, ask for it: "use find-packages".
 
 **Agent Plugins clients** (Codex, Copilot, Cursor, Devin Desktop, Kiro, Hermes): install this repository as a plugin with the client's own command; the package root holds `plugin.json`, `skills/` and `mcp.json`.
 
@@ -132,7 +133,7 @@ Restart open Muse sessions so the SessionStart hook takes effect.
 
 ```bash
 grok plugin marketplace add stallyons/stack-scout
-grok plugin install stack-scout
+grok plugin install stack-scout --trust
 grok plugin enable stack-scout
 ```
 
@@ -143,10 +144,10 @@ droid plugin marketplace add https://github.com/stallyons/stack-scout
 droid plugin install stack-scout@stack-scout
 ```
 
-**Qwen Code:** pick the plugin when prompted.
+**Qwen Code:**
 
 ```bash
-qwen extensions install stallyons/stack-scout
+qwen extensions install stallyons/stack-scout:stack-scout --consent
 ```
 
 ## Usage
@@ -232,11 +233,32 @@ Built with the [AI Plugin & Skill Builder](https://github.com/stallyons/ai-plugi
 
 Current version: 0.1.0. See [CHANGELOG.md](CHANGELOG.md).
 
+## Getting help
+
+- **Something broken or missing?** [Open an issue](https://github.com/stallyons/stack-scout/issues/new/choose) and name your agent and its version.
+- **Security problem?** Report it privately; see [Security](#security).
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Security
 
-See [SECURITY.md](SECURITY.md) to report a vulnerability.
+Please report vulnerabilities privately; see [SECURITY.md](SECURITY.md). Do not open public issues for security problems.
+
+## Need help with your project?
+
+Stack Scout is built and maintained by [STALLYONS TECHNOLOGIES](https://www.stallyons.com/?utm_source=github&utm_medium=readme&utm_campaign=stack-scout). We build Laravel and WordPress applications. If you need a project built, or want priority help with Stack Scout, [get in touch](https://www.stallyons.com/?utm_source=github&utm_medium=readme&utm_campaign=stack-scout) or email [hello@stallyons.com](mailto:hello@stallyons.com).
+
+## Credits
+
+- Built and maintained by [STALLYONS TECHNOLOGIES](https://www.stallyons.com). Maintainer: Faizan Afzal ([@thefaizan](https://github.com/thefaizan)), about 3 to 4 hours a week. Issues get a first reply within 7 days, and pull requests a review within 14 days.
+- The facts come from the free public sources listed in [sources.md](src/skills/find-packages/references/sources.md). Thanks to everyone who maintains them.
+- [All contributors](https://github.com/stallyons/stack-scout/graphs/contributors)
 
 ## Licence
 
-MIT. Copyright (c) 2026 Stallyons Technologies. See [LICENSE](LICENSE).
+The MIT License (MIT). Copyright (c) 2026 STALLYONS TECHNOLOGIES. See [LICENSE](LICENSE).
+
+Stack Scout is an independent project and is not affiliated with or endorsed by the sources it searches or the makers of the agents it runs in. Names and trademarks belong to their respective owners.
 

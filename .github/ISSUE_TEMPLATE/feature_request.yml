@@ -1,0 +1,15 @@
+name: Feature or source request
+description: Suggest an improvement or a new source to search
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like Stack Scout to do?
+      description: For a source, give its address. It must be free to search and need no account.
