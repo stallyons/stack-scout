@@ -63,14 +63,14 @@ export const idOf = (text, name) => {
 
 /**
  * GitHub answers two questions at the same address: health checks ("repo:a/b repo:c/d") from `repos`,
- * and keyword searches with `hits`. Like the real one, it leaves out repositories it does not know and answers 422 when it knows none.
+ * and keyword searches with `found`. Like the real one, it leaves out repositories it does not know and answers 422 when it knows none.
  */
-export function github(repos = {}, hits = []) {
+export function github(repos = {}, found = []) {
   const item = (full_name, r) => ({ id: 1, full_name, html_url: `https://github.com/${full_name}`, description: 'A project', stargazers_count: 7300, license: { spdx_id: 'MIT' }, archived: false, pushed_at: '2026-11-30T10:00:00Z', owner: { login: full_name.split('/')[0] }, ...r });
-  const known = Object.entries({ ...repos, ...Object.fromEntries(hits.map((h) => [h.full_name, h])) });
+  const known = Object.entries({ ...repos, ...Object.fromEntries(found.map((h) => [h.full_name, h])) });
   return (url) => {
     const asked = [...url.searchParams.get('q').matchAll(/(?:^|\s)repo:(\S+)/g)].map((m) => m[1].toLowerCase());
-    if (!asked.length) return { items: hits.map((h) => item(h.full_name, h)) };
+    if (!asked.length) return { items: found.map((h) => item(h.full_name, h)) };
     const items = known.filter(([name]) => asked.includes(name.toLowerCase())).map(([name, r]) => item(name, r));
     return items.length ? { items } : { status: 422 };
   };

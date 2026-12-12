@@ -18,12 +18,18 @@ export async function addStars(web, candidates) {
 export async function addEvidence(web, candidates) {
   const problems = [];
   const attempt = async (what, work) => { try { await work(); } catch (e) { problems.push(`${what}: ${e.message}`); } };
-  const detailed = await inParallel(candidates, async (c) => {
+  const result = await inParallel(candidates, async (c) => {
     const details = sourceById(c.source).details;
     if (!details) return c;
-    try { return { ...c, ...known(await details(web, c)) }; } catch { return c; }
+    try { return { ...c, ...known(await details(web, c)), detailed: true }; } catch (e) {
+      // 404 means the registry has no such page for this one candidate. Anything else is the registry failing.
+      return { ...c, failed: e.status === 404 ? undefined : e.message };
+    }
   });
-  const result = detailed;
+  for (const id of new Set(result.filter((c) => c.failed).map((c) => c.source))) {
+    const own = result.filter((c) => c.source === id);
+    if (!own.some((c) => c.detailed)) problems.push(`${sourceById(id).name} (licence, release): ${own.find((c) => c.failed).failed}`);
+  }
   await Promise.all([
     attempt(GITHUB, () => addHealth(web, result)),
     attempt('OSV (known issues)', () => addIssues(web, result)),
@@ -71,7 +77,7 @@ async function addHealth(web, candidates, alone = ALONE) {
   }
 }
 
-/** How many stars each finalist gained in 30 days, from trendrepo.dev. Nice to have: without it the table just says less. */
+/** How many stars each recommendation gained in 30 days, from trendrepo.dev. Nice to have: without it the table just says less. */
 export async function addTrend(web, candidates) {
   await Promise.all(candidates.filter((c) => c.githubId).map(async (c) => {
     try { c.gained = (await web.json(`https://trendrepo.dev/api/repo/${c.githubId}`)).windows.find((w) => w.key === '30d')?.gained; } catch { /* stays unknown */ }
@@ -80,7 +86,7 @@ export async function addTrend(web, candidates) {
 
 const MOST_PARTS = 20;
 
-/** A permissive package can still bring copyleft code along. Direct dependencies of the finalists are checked; `parts` lists the copyleft ones. */
+/** A permissive package can still bring copyleft code along. Direct dependencies of the recommendations are checked; `parts` lists the copyleft ones. */
 export async function addParts(web, candidates) {
   const names = new Map(candidates.flatMap((c) => (c.brings || []).slice(0, MOST_PARTS).map((name) => [`${c.source} ${name}`, { source: c.source, name }])));
   const checked = new Map(await inParallel([...names], async ([key, part]) => {

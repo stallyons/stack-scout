@@ -20,7 +20,8 @@ const FILTERS = [
 const USE = choice('yes', 'no');
 
 const row = (cells) => `| ${cells.join(' | ')} |`;
-const cellsOf = (line) => line.split('|').slice(1, -1).map((c) => c.trim());
+const plain = (cell) => cell.replace(/[*`_]/g, '').trim();
+const cellsOf = (line) => line.trim().split('|').slice(1, -1).map(plain);
 
 const fresh = () => `# Stack Scout
 
@@ -53,7 +54,7 @@ export function openScoutFile(dir) {
   let text = raw === null ? null : raw.replaceAll('\r\n', '\n');
 
   const setting = (name, type, start) => {
-    const line = text?.split('\n').find((l) => l.startsWith('|') && cellsOf(l)[0] === name);
+    const line = text?.split('\n').find((l) => l.trim().startsWith('|') && cellsOf(l)[0]?.toLowerCase() === plain(name).toLowerCase());
     if (!line) return type.read(start);
     const cells = cellsOf(line);
     const value = type === USE ? cells.at(-1) : cells[1];
@@ -82,8 +83,8 @@ export function openScoutFile(dir) {
     addSearch({ id, date, need, body }) {
       text ??= fresh();
       const entry = `### ${date}: ${need}\n\n${body}\n\nDecision: pending (search ${id})\n`;
-      const old = entries(text).find((e) => e.text.includes(`(search ${id})`));
-      if (old) text = text.slice(0, old.start) + entry + text.slice(old.start + old.text.trimEnd().length + 1);
+      const old = entries(text).find((e) => e.text.includes(`search ${id})`));
+      if (old) text = text.slice(0, old.start) + entry + notes(old.text) + text.slice(old.start + old.text.trimEnd().length + 1);
       else {
         if (!/^## Searches *$/m.test(text)) text = `${text.trimEnd()}\n\n## Searches\n`;
         const first = entries(text)[0]?.start;
@@ -93,10 +94,11 @@ export function openScoutFile(dir) {
       save();
     },
 
-    decide(id, decision) {
-      const line = `Decision: pending (search ${id})`;
-      if (!text?.includes(line)) throw new Error(`${FILE} has no open decision for search ${id}. Run \`report\` for it first.`);
-      text = text.replace(line, () => `Decision: ${decision}`);
+    /** A decision can be changed: the line names the search it belongs to. */
+    decide(id, date, { what, note }) {
+      const line = new RegExp(`^Decision: .*search ${id}\\).*$`, 'm');
+      if (!line.test(text || '')) throw new Error(`${FILE} has no entry for search ${id}. Run \`report\` for it first.`);
+      text = text.replace(line, () => `Decision: ${what} (${date}, search ${id})${note ? `. ${note}` : ''}`);
       save();
     },
 
@@ -106,6 +108,12 @@ export function openScoutFile(dir) {
       return made && `${e.text.split('\n')[0].slice(4)} -> ${made}`;
     }).filter(Boolean),
   };
+}
+
+/** What people wrote inside an entry: everything the script did not. */
+function notes(entry) {
+  const own = entry.split('\n').slice(1).filter((l) => !/^(\||Searched |Decision: )/.test(l)).join('\n').trim();
+  return own ? `\n${own}\n` : '';
 }
 
 /** Search entries: from a "### 2026-..." heading to the next heading. */

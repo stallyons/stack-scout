@@ -27,9 +27,9 @@ In a Laravel 12 shop, part of the answer looked like this on 2026-12-12:
 
 | # | Name | Score | Fit | Popularity | Licence | Updated | Known issues | Why it fits |
 |---|---|---|---|---|---|---|---|---|
-| 1 | barryvdh/laravel-dompdf | 93 | 5/5 | 139M downloads | MIT, brings in dompdf/dompdf: LGPL-2.1 (copyleft) | 2026-07 | no known issues | Turns a Blade view into a PDF you can attach to a mail; nothing extra on the server |
-| 2 | spatie/laravel-pdf | 92 | 5/5 | 11M downloads | MIT | 2026-11 | no known issues | You choose the engine: Chrome for modern CSS, or DOMPDF |
-| 3 | spatie/browsershot | 79 | 3/5 | 50M downloads | MIT | 2026-12 | no known issues | Needs Chrome and Node on the server |
+| 1 | barryvdh/laravel-dompdf | 96 | 5/5 | 139M downloads | MIT, brings in dompdf/dompdf: LGPL-2.1 (copyleft) | 2026-07 | no known issues | Turns a Blade view into a PDF you can attach to a mail; nothing extra on the server |
+| 2 | spatie/laravel-pdf | 96 | 5/5 | 11M downloads | MIT | 2026-11 | no known issues | You choose the engine: Chrome for modern CSS, or DOMPDF |
+| 3 | spatie/browsershot | 70 | 3/5 | 50M downloads | MIT | 2026-12 | no known issues | Needs Chrome and Node on the server |
 
 The agent then names its pick and the trade-off, and waits for your choice.
 
@@ -164,7 +164,7 @@ Ask your agent in plain language. Requests like these load the skills:
 1. The agent reads your manifests and code, and puts the need in one sentence.
 2. A bundled script asks the sources and removes what is archived, abandoned, not updated for long or not open source.
 3. The agent judges how well each candidate **fits** your project, from 0 to 5.
-4. The script computes the score: half fit, then popularity, reputation and upkeep. Known vulnerabilities cost points.
+4. The script computes the score: fit counts for 72 of 100 points, popularity, reputation and upkeep for the rest. Known vulnerabilities cost points.
 
 Popularity is compared within a source only, because a million npm downloads and a million Docker pulls mean different things. The details are in [sources.md](src/skills/find-packages/references/sources.md).
 

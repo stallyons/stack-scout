@@ -3,6 +3,7 @@ import { licence } from './licence.mjs';
 
 /** Why this candidate is left out, or null when it stays. */
 export function reasonToDrop(c, filters, now) {
+  if (c.unusual) return 'unusual name';
   if (c.deprecated) return 'abandoned';
   if (c.archived) return 'archived';
   const { status, strong } = licence(c.licence);

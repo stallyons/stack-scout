@@ -70,7 +70,7 @@ test('the decision is recorded, with the exact commands for what was chosen', as
   assert.equal(d.code, 0);
   assert.match(d.text, /composer require spatie\/laravel-pdf/);
   assert.doesNotMatch(d.text, /require dompdf/);
-  assert.match(w.read(FILE), /Decision: install spatie\/laravel-pdf \(2026-12-12\)\. Works with our mailables/);
+  assert.match(w.read(FILE), /Decision: install spatie\/laravel-pdf \(2026-12-12, search [\w-]+\)\. Works with our mailables/);
   assert.doesNotMatch(w.read(FILE), /Decision: pending/);
 });
 
@@ -79,7 +79,7 @@ test('choosing nothing is a decision too', async (t) => {
   const { run } = await searchAndReport(w);
   const d = await w.scout('decide', '--run', run, '--none');
   assert.equal(d.code, 0);
-  assert.match(w.read(FILE), /Decision: install nothing \(2026-12-12\)/);
+  assert.match(w.read(FILE), /Decision: install nothing \(2026-12-12, search [\w-]+\)/);
 });
 
 test('a decision needs rows that were shown', async (t) => {

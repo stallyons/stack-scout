@@ -105,14 +105,16 @@ export const maven = {
       http.json(`https://api.github.com/search/repositories?q=${q(`${query} language:java archived:false`)}&sort=stars&per_page=20`),
     ]);
     const repos = new Map([...popular.items.map((r) => ({ repo: r.html_url, description: r.description })), ...vouched.slice(0, 10)].map((r) => [githubName(r.repo), r]));
+    const failures = [];
     const found = await Promise.all([...repos].map(async ([name, r]) => {
-      const { versions = [] } = await http.json(`https://api.deps.dev/v3/projects/${q(`github.com/${name}`)}:packageversions`).catch(() => ({}));
+      const { versions = [] } = await http.json(`https://api.deps.dev/v3/projects/${q(`github.com/${name}`)}:packageversions`).catch((e) => { if (e.status !== 404) failures.push(e); return {}; });
       const main = mainArtifact(name.split('/')[1], versions.map((v) => v.versionKey).filter((v) => v.system === 'MAVEN'));
       return main && {
         name: main.name, url: `https://central.sonatype.com/artifact/${main.name.replace(':', '/')}`, repo: r.repo, description: r.description, version: main.version,
         install: `Add to pom.xml or build.gradle: ${main.name}:${main.version}`,
       };
     }));
+    if (failures.length && failures.length === repos.size) throw new Error(`deps.dev ${failures[0].message}`);
     return found.filter(Boolean);
   },
 };

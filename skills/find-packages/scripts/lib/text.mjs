@@ -41,3 +41,13 @@ export function githubName(url) {
   const m = /github\.com[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[/#?]|$)/i.exec(String(url ?? ''));
   return m ? `${m[1]}/${m[2]}` : undefined;
 }
+
+/** A web address that cannot end a Markdown link or a table cell, or `otherwise`. */
+export function address(value, otherwise) {
+  let url;
+  try { url = new URL(String(value)); } catch { return otherwise; }
+  return /^https?:$/.test(url.protocol) ? url.href.replace(/[()|<>`\\]/g, encodeURIComponent).replaceAll('(', '%28').replaceAll(')', '%29') : otherwise;
+}
+
+/** What registries call a name: no spaces, no characters that mean something to a shell. */
+export const isName = (value) => /^[@\w][\w.\-+/:@~]*$/.test(String(value ?? ''));

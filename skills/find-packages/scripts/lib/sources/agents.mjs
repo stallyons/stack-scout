@@ -1,5 +1,6 @@
 // Things that extend the agent itself: skills, plugins and MCP servers.
-import { matches, words } from '../text.mjs';
+import { address, isName, matches, words } from '../text.mjs';
+import { STRONG_STARS, repositories } from './code.mjs';
 const q = encodeURIComponent;
 
 export const skillsSh = {
@@ -32,13 +33,9 @@ export const claudePlugins = {
 
 export const githubPlugins = {
   id: 'github-plugins', name: 'GitHub topic claude-code-plugin', site: 'https://github.com/topics/claude-code-plugin', kinds: ['plugin'],
-  signal: { unit: 'stars', strong: 20000 },
+  signal: { unit: 'stars', strong: STRONG_STARS },
   async search(http, query) {
-    const { items } = await http.json(`https://api.github.com/search/repositories?q=${q(`${query} topic:claude-code-plugin archived:false`)}&per_page=20`);
-    return items.map((r) => ({
-      name: r.full_name, url: r.html_url, repo: r.html_url, description: r.description, licence: r.license?.spdx_id, updated: r.pushed_at,
-      popularity: r.stargazers_count, stars: r.stargazers_count, install: `Follow the install section of ${r.html_url}`,
-    }));
+    return (await repositories(http, query, 'topic:claude-code-plugin ')).map((r) => ({ ...r, install: `Follow the install section of ${r.url}` }));
   },
 };
 
@@ -60,11 +57,11 @@ export const mcpRegistry = {
 
 /** How the server is started; the agent adds it to its own MCP settings. */
 function start(server) {
-  const p = server.packages?.[0];
-  const at = p?.version ? `@${p.version}` : '';
+  const p = [server.packages?.[0]].find((x) => x && isName(x.identifier));
+  const at = isName(p?.version) ? `@${p.version}` : '';
   if (p?.registryType === 'npm') return `MCP server command: npx -y ${p.identifier}${at}`;
   if (p?.registryType === 'pypi') return `MCP server command: uvx ${p.identifier}${at}`;
   if (p?.registryType === 'oci') return `MCP server command: docker run -i --rm ${p.identifier}`;
-  const remote = server.remotes?.[0]?.url;
-  return remote ? `MCP server address: ${remote}` : 'See the project page for how to start this server';
+  const remote = address(server.remotes?.[0]?.url);
+  return remote ? `MCP server address: ${remote}` : `See ${address(server.repository?.url || server.websiteUrl, 'the project page')} for how to start this server`;
 }
