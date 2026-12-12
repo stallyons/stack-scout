@@ -1,4 +1,5 @@
 // The command line: the one interface of Stack Scout.
+import { createHash } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { ECOSYSTEMS, KINDS, SOURCES, sourceById } from './sources/index.mjs';
 import { profile } from './profile.mjs';
@@ -6,11 +7,14 @@ import { search } from './search.mjs';
 import { score } from './score.mjs';
 import { loadRun, saveRun } from './runs.mjs';
 import { shortlist, table } from './print.mjs';
+import { FILE, openScoutFile } from './scout-file.mjs';
+import { clean } from './text.mjs';
 
 const USAGE = `Usage: node scout.mjs <command>
 
   search --need "<what is missing>" --query "<short phrase>" [--query ...] [--kinds package,repo,image,skill,plugin,mcp] [--ecosystems php,node] [--limit 30]
-  report --run <id> --fit "<number>=<0 to 5> <reason>" [--fit ...]`;
+  report --run <id> --fit "<number>=<0 to 5> <reason>" [--fit ...]
+  decide --run <id> --install <table rows, e.g. 1,3> | --none [--note "<why>"]`;
 
 const OPTIONS = {
   need: { type: 'string' },
@@ -20,10 +24,10 @@ const OPTIONS = {
   limit: { type: 'string', default: '30' },
   run: { type: 'string' },
   fit: { type: 'string', multiple: true },
+  install: { type: 'string' },
+  none: { type: 'boolean' },
+  note: { type: 'string' },
 };
-
-const MAX_ROWS = 10;
-const MIN_FIT = 2;
 
 /** "php, node" -> ['php', 'node'], refusing anything not in `allowed`. */
 function list(value, allowed, option) {
@@ -51,22 +55,51 @@ const commands = {
     const ecosystems = opts.ecosystems ? list(opts.ecosystems, ECOSYSTEMS, '--ecosystems') : profile(env.cwd).ecosystems;
     const kinds = list(opts.kinds, KINDS, '--kinds');
     if (kinds.includes('package') && !ecosystems.length) throw new Error(`No project files were found here, so say which packages to search: --ecosystems ${ECOSYSTEMS.join(',')}`);
-    const sources = SOURCES.filter((s) => s.kinds.some((k) => kinds.includes(k)) && (!s.ecosystem || ecosystems.includes(s.ecosystem)));
+    const scout = openScoutFile(env.cwd);
+    const sources = SOURCES.filter((s) => scout.uses(s) && s.kinds.some((k) => kinds.includes(k)) && (!s.ecosystem || ecosystems.includes(s.ecosystem)));
     const limit = Number(opts.limit);
     if (!Number.isInteger(limit) || limit < 1 || limit > 60) throw new Error('--limit must be a whole number from 1 to 60');
-    const { asked, dropped, candidates } = await search(env, { queries: opts.query, sources, limit });
-    const run = { id: env.now().getTime().toString(36), need: opts.need, queries: opts.query, asked, dropped, candidates: candidates.map((c, i) => ({ ...c, id: i + 1 })) };
+    const { asked, dropped, candidates } = await search(env, { queries: opts.query, sources, filters: scout.filters, limit });
+    const run = { id: newId(env, opts), need: opts.need, queries: opts.query, asked, dropped, candidates: candidates.map((c, i) => ({ ...c, id: i + 1 })) };
     saveRun(env, run);
     const failed = asked.filter((a) => !a.ok).map((a) => `${sourceById(a.id).name}: ${a.error}`);
-    env.out([`Run: ${run.id}`, failed.length && `Sources that failed:\n${failed.join('\n')}`, shortlist(run),
+    const earlier = scout.decisions().slice(0, 5);
+    env.out([`Run: ${run.id}`, earlier.length && `Earlier decisions in ${FILE}:\n${earlier.join('\n')}`, failed.length && `Sources that failed:\n${failed.join('\n')}`, shortlist(run),
       dropped.length && `Left out: ${dropped.map((d) => `${d.name} (${d.reason})`).join(', ')}`].filter(Boolean).join('\n\n'));
   },
 
   async report(env, opts) {
     const run = loadRun(env, opts.run);
-    const rows = judged(run, opts.fit).filter((r) => r.fit >= MIN_FIT).sort((a, b) => b.score - a.score).slice(0, MAX_ROWS);
-    env.out(`${table(rows)}\n\nInstall commands:\n${rows.map((r, i) => `${i + 1}. ${r.c.install}`).join('\n')}`);
+    const scout = openScoutFile(env.cwd);
+    const rows = judged(run, opts.fit).filter((r) => r.fit >= scout.filters.minFit).sort((a, b) => b.score - a.score).slice(0, scout.filters.results);
+    if (!rows.length) throw new Error('No candidate fits well enough to recommend. Search again with other --query phrases or --kinds, or tell the user nothing suitable was found.');
+    saveRun(env, { ...run, rows: rows.map((r) => r.c.id) });
+    const result = table(rows);
+    scout.addSearch({ id: run.id, date: today(env), need: clean(run.need, 200), body: `${summary(run)}\n\n${result}` });
+    env.out(`${result}\n\nInstall commands:\n${rows.map((r, i) => `${i + 1}. ${r.c.install}`).join('\n')}\n\nSaved in ${FILE}. Ask the user which rows to install, then run: decide --run ${run.id} --install <rows> (or --none)`);
   },
+
+  async decide(env, opts) {
+    const run = loadRun(env, opts.run);
+    const shown = (run.rows || []).map((id) => run.candidates.find((c) => c.id === id));
+    if (!shown.length) throw new Error(`Nothing was shown for search ${run.id} yet. Run \`report\` first, then decide with --install or --none.`);
+    if (Boolean(opts.install) === Boolean(opts.none)) throw new Error('Say what the user chose: --install <table rows> or --none');
+    const picked = opts.none ? [] : opts.install.split(',').map((n) => {
+      const c = shown[Number(n.trim()) - 1];
+      if (!c) throw new Error(`--install ${n.trim()}: the table has rows 1 to ${shown.length}`);
+      return c;
+    });
+    const what = picked.length ? picked.map((c) => c.name).join(', ') : 'nothing';
+    openScoutFile(env.cwd).decide(run.id, [`install ${what} (${today(env)})`, opts.note && clean(opts.note, 300)].filter(Boolean).join('. '));
+    env.out(picked.length ? `Recorded in ${FILE}. Commands for what the user chose:\n${picked.map((c) => c.install).join('\n')}` : `Recorded in ${FILE}: nothing to install.`);
+  },
+};
+
+const newId = (env, { need, query }) => `${env.now().getTime().toString(36)}-${createHash('sha256').update([need, ...query].join('\n')).digest('hex').slice(0, 4)}`;
+const today = (env) => env.now().toISOString().slice(0, 10);
+const summary = (run) => {
+  const names = (ok) => run.asked.filter((a) => a.ok === ok).map((a) => sourceById(a.id).name).join(', ');
+  return [`Searched ${names(true) || 'nothing'} for ${run.queries.map((x) => `"${clean(x, 80)}"`).join(', ')}.`, names(false) && `No full answer from ${names(false)}.`].filter(Boolean).join(' ');
 };
 
 export async function run(argv, env) {
