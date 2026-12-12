@@ -28,8 +28,8 @@ async function ask(web, source, queries, context) {
   const results = await Promise.allSettled(queries.map((query) => source.search(web, query, { ...context, warn })));
   const failed = results.find((r) => r.status === 'rejected');
   const found = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []).map((c, i, all) => ({
-    ...c, source: source.id, kind: c.kind || source.kinds[0], position: i / Math.max(20, all.length), name: clean(c.name, 120), description: clean(c.description),
-    url: address(c.url, source.site), unusual: !source.curated && !isName(c.name),
+    ...c, source: c.source || source.id, kind: c.kind || source.kinds[0], position: i / Math.max(20, all.length), name: clean(c.name, 120), description: clean(c.description),
+    url: address(c.url, source.site), unusual: !(source.curated && c.kind !== 'package') && !isName(c.name), vouches: source.curated,
   })));
   const error = failed?.reason.message || warnings[0];
   return { id: source.id, ok: !error, error: error && clean(error), found };
@@ -53,14 +53,16 @@ const repoOf = (c) => githubName(c.repo)?.toLowerCase();
 /** Curated entries vouch for what other sources found in the same repository. A candidate that is just a whole repository gives way to one with a name of its own. */
 function merge(lists) {
   const all = lists.flat().filter(repoOf);
-  const curated = (c) => Boolean(sourceById(c.source).curated);
   const vouched = new Map();
-  for (const c of all.filter(curated)) vouched.set(repoOf(c), [...(vouched.get(repoOf(c)) || []), ...c.listedBy]);
+  for (const c of all.filter((x) => x.vouches)) vouched.set(repoOf(c), [...(vouched.get(repoOf(c)) || []), ...c.listedBy]);
   const keyOf = (c) => `${c.kind} ${repoOf(c)}`;
-  const whole = (c) => c.name.toLowerCase() === repoOf(c) && c.kind !== 'package';
+  const whole = (c) => c.kind !== 'package' && c.name.toLowerCase() === repoOf(c);
   const seen = new Set(all.filter((c) => !whole(c)).map(keyOf));
   const isNew = (c) => !seen.has(keyOf(c)) && Boolean(seen.add(keyOf(c)));
-  return lists.map((list) => list.filter((c) => !whole(c) || isNew(c))
+  // The registry's own answer knows more about a package than a list that only names it.
+  const published = new Set(lists.flat().filter((c) => c.kind === 'package' && !c.vouches).map((c) => `${c.source} ${c.name}`));
+  const named = (c) => c.kind === 'package' && c.vouches && published.has(`${c.source} ${c.name}`);
+  return lists.map((list) => list.filter((c) => !named(c) && (!whole(c) || isNew(c)))
     .map((c) => ({ ...c, listedBy: [...new Set([...(c.listedBy || []), ...(vouched.get(repoOf(c)) || [])])] })));
 }
 

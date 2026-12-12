@@ -102,3 +102,28 @@ test('a long Python phrase does not need every word to match, a short one does',
   assert.deepEqual(asked.map((p) => p.get('param_least')), ['2', '2', '1']);
   assert.deepEqual(asked.map((p) => p.get('param_exact')), ['async-task-queue-redis', 'pdf-invoice', 'arq']);
 });
+
+test('a library that npm search misses comes in through Best of JS, with the facts of npm', async (t) => {
+  const w = setup(t, {
+    'registry.npmjs.org/-/v1/search': npm({ name: 'other', weekly: 9 }),
+    'registry.npmjs.org/zod/latest': { version: '4.1.0', license: 'MIT', description: 'x' },
+    'api.npmjs.org/downloads/point/last-week/zod': { downloads: 477000000 },
+    'bestofjs.org/projects.md': '1. [Zod](/projects/zod.md) \u2014 Schema validation\n',
+    'bestofjs.org/projects/zod.md': '# Zod\n\n- Repository: [colinhacks/zod](https://github.com/colinhacks/zod)\n- Package: [zod](https://www.npmjs.com/package/zod)\n',
+  }, { 'package.json': {}, 'pnpm-lock.yaml': '' });
+  const { text, run } = await w.scout('search', '--need', 'x', '--query', 'schema validation');
+  assert.match(text, /package zod \| 477M downloads a week \| MIT .*\| npm \| listed in Best of JS/);
+  const id = /\[(\d+)\] package zod/.exec(text)[1];
+  assert.match((await w.scout('report', '--run', run, '--fit', `${id}=5 A`)).text, /1\. pnpm add zod/);
+});
+
+test('a package found by npm and by Best of JS is one candidate', async (t) => {
+  const w = setup(t, {
+    'registry.npmjs.org/-/v1/search': npm({ name: 'zod', weekly: 9, links: { repository: 'https://github.com/colinhacks/zod' } }),
+    'bestofjs.org/projects.md': '1. [Zod](/projects/zod.md) \u2014 Schema validation\n',
+    'bestofjs.org/projects/zod.md': '- Repository: [colinhacks/zod](https://github.com/colinhacks/zod)\n- Package: [zod](https://www.npmjs.com/package/zod)\n',
+  }, { 'package.json': {} });
+  const { text } = await w.scout('search', '--need', 'x', '--query', 'schema validation', '--kinds', 'package,repo');
+  assert.equal([...text.matchAll(/^\[\d+\]/gm)].length, 1);
+  assert.match(text, /package zod .*listed in Best of JS/);
+});

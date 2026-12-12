@@ -89,27 +89,30 @@ export const openAlternative = {
   /** The site lists which product each tool replaces; the repository is on the page of the tool. */
   async search(http, query) {
     const list = entries(await http.text('https://openalternative.co/llms.txt', { cache: true })).filter((e) => e.under.startsWith('Tools'));
-    return throughPages(http, pick(list, query), (e) => e.url, (page) => githubName(/"downloadUrl":"([^"]+)"/.exec(page)?.[1]), 'OpenAlternative');
+    const pages = await openPages(http, pick(list, query), (e) => e.url);
+    return pages.map(({ e, page }) => ({ e, name: githubName(/"downloadUrl":"([^"]+)"/.exec(page)?.[1]) })).filter(({ name }) => name).map(({ e, name }) => repository(name, e.about, 'OpenAlternative'));
   },
 };
 
 export const bestOfJs = {
   id: 'bestofjs', name: 'Best of JS', site: 'https://bestofjs.org', kinds: ['repo'], vouchesFor: ['package'], ecosystem: 'node', curated: true,
+  /** Names the npm package of a project, so it also finds packages that npm's own search misses. */
   async search(http, query) {
     const text = await http.text(`https://bestofjs.org/projects.md?query=${encodeURIComponent(query)}`);
     const list = [...text.matchAll(/^\d+\. \[([^\]]+)\]\((\/projects\/[^)]+)\)\W*(.*)$/gm)].map(([, title, url, about]) => ({ title, url, about }));
-    return throughPages(http, list, (e) => `https://bestofjs.org${e.url}`, (page) => githubName(/^- Repository:.*\((\S+)\)/m.exec(page)?.[1]), 'Best of JS');
+    const pages = await openPages(http, list, (e) => `https://bestofjs.org${e.url}`);
+    return pages.flatMap(({ e, page }) => {
+      const name = githubName(/^- Repository:.*\((\S+)\)/m.exec(page)?.[1]);
+      if (!name) return [];
+      const project = repository(name, e.about, 'Best of JS');
+      const published = /^- Package: \[([^\]]+)\]/m.exec(page)?.[1];
+      return published ? [project, { ...project, kind: 'package', source: 'npm', name: published, url: `https://www.npmjs.com/package/${published}`, install: `npm install ${published}` }] : [project];
+    });
   },
 };
 
 /** Some sites name the repository only on a page of its own, so only the first few are opened. */
-async function throughPages(http, list, address, repoOf, listedBy) {
-  const found = await Promise.all(list.slice(0, MOST_PAGES).map(async (e) => {
-    const name = repoOf(await http.text(address(e), { cache: true }).catch(() => ''));
-    return name && repository(name, e.about, listedBy);
-  }));
-  return found.filter(Boolean);
-}
+const openPages = (http, list, url) => Promise.all(list.slice(0, MOST_PAGES).map(async (e) => ({ e, page: await http.text(url(e), { cache: true }).catch(() => '') })));
 
 const MCP = 'awesome-mcp-servers';
 export const awesomeMcp = {
