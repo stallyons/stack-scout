@@ -1,6 +1,6 @@
 // Ask the sources and turn their answers into a shortlist.
 import { http } from './http.mjs';
-import { clean, githubName } from './text.mjs';
+import { address, clean, githubName, isName } from './text.mjs';
 import { popularity } from './score.mjs';
 import { addEvidence, addStars } from './evidence.mjs';
 import { sourceById } from './sources/index.mjs';
@@ -23,12 +23,16 @@ export async function search(env, { queries, sources, filters, limit, kinds, eco
 }
 
 async function ask(web, source, queries, context) {
-  const results = await Promise.allSettled(queries.map((query) => source.search(web, query, context)));
+  const warnings = [];
+  const warn = (message) => warnings.push(message);
+  const results = await Promise.allSettled(queries.map((query) => source.search(web, query, { ...context, warn })));
   const failed = results.find((r) => r.status === 'rejected');
   const found = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []).map((c, i, all) => ({
     ...c, source: source.id, kind: c.kind || source.kinds[0], position: i / Math.max(20, all.length), name: clean(c.name, 120), description: clean(c.description),
+    url: address(c.url, source.site), unusual: !source.curated && !isName(c.name),
   })));
-  return { id: source.id, ok: !failed, error: failed && clean(failed.reason.message), found };
+  const error = failed?.reason.message || warnings[0];
+  return { id: source.id, ok: !error, error: error && clean(error), found };
 }
 
 /** Best first: what the source put on top, and what people use. */
@@ -46,16 +50,17 @@ function unique(found) {
 
 const repoOf = (c) => githubName(c.repo)?.toLowerCase();
 
-/** A curated entry vouches for what other sources found in the same repository, and is a candidate only when nobody else found it. */
+/** Curated entries vouch for what other sources found in the same repository. A candidate that is just a whole repository gives way to one with a name of its own. */
 function merge(lists) {
   const all = lists.flat().filter(repoOf);
   const curated = (c) => Boolean(sourceById(c.source).curated);
   const vouched = new Map();
   for (const c of all.filter(curated)) vouched.set(repoOf(c), [...(vouched.get(repoOf(c)) || []), ...c.listedBy]);
   const keyOf = (c) => `${c.kind} ${repoOf(c)}`;
-  const seen = new Set(all.filter((c) => !curated(c)).map(keyOf));
+  const whole = (c) => c.name.toLowerCase() === repoOf(c) && c.kind !== 'package';
+  const seen = new Set(all.filter((c) => !whole(c)).map(keyOf));
   const isNew = (c) => !seen.has(keyOf(c)) && Boolean(seen.add(keyOf(c)));
-  return lists.map((list) => list.filter((c) => !curated(c) || !repoOf(c) || isNew(c))
+  return lists.map((list) => list.filter((c) => !whole(c) || isNew(c))
     .map((c) => ({ ...c, listedBy: [...new Set([...(c.listedBy || []), ...(vouched.get(repoOf(c)) || [])])] })));
 }
 

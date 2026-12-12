@@ -21,8 +21,15 @@ export async function addEvidence(web, candidates) {
   const result = await inParallel(candidates, async (c) => {
     const details = sourceById(c.source).details;
     if (!details) return c;
-    try { return { ...c, ...known(await details(web, c)) }; } catch { return c; }
+    try { return { ...c, ...known(await details(web, c)), detailed: true }; } catch (e) {
+      // 404 means the registry has no such page for this one candidate. Anything else is the registry failing.
+      return { ...c, failed: e.status === 404 ? undefined : e.message };
+    }
   });
+  for (const id of new Set(result.filter((c) => c.failed).map((c) => c.source))) {
+    const own = result.filter((c) => c.source === id);
+    if (!own.some((c) => c.detailed)) problems.push(`${sourceById(id).name} (licence, release): ${own.find((c) => c.failed).failed}`);
+  }
   await Promise.all([
     attempt(GITHUB, () => addHealth(web, result)),
     attempt('OSV (known issues)', () => addIssues(web, result)),

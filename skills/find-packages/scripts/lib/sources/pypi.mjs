@@ -15,13 +15,13 @@ function sql(count) {
     return `max(positionCaseInsensitive(name,{s${i}:String})>0 OR ${inText('summary')} OR ${inText('keywords')})`;
   });
   return `WITH c AS (
-  SELECT lower(replaceRegexpAll(name,'[-_.]+','-')) AS n, argMax(summary,upload_time) AS s, ${each.join(' + ')} AS hits
-  FROM projects GROUP BY n HAVING hits >= {least:UInt8})
+  SELECT lower(replaceRegexpAll(name,'[-_.]+','-')) AS n, argMax(summary,upload_time) AS s, ${each.join(' + ')} AS matched
+  FROM projects GROUP BY n HAVING matched >= {least:UInt8})
 SELECT c.n AS package, c.s AS summary, d.dl AS downloads_30d
 FROM c INNER JOIN (
   SELECT project, sum(count) AS dl FROM pypi_downloads_per_day
   WHERE date > today()-31 AND project IN (SELECT n FROM c) GROUP BY project) d ON d.project = c.n
-ORDER BY c.n = {exact:String} DESC, 2 * c.hits + log10(downloads_30d) DESC LIMIT 20 FORMAT JSON`;
+ORDER BY c.n = {exact:String} DESC, 2 * c.matched + log10(downloads_30d) DESC LIMIT 20 FORMAT JSON`;
 }
 
 const candidate = (name, description, popularity) => ({ name, url: `https://pypi.org/project/${name}/`, description, popularity, install: `pip install ${name}` });
@@ -29,7 +29,7 @@ const candidate = (name, description, popularity) => ({ name, url: `https://pypi
 export const pypi = {
   id: 'pypi', name: 'PyPI', site: 'https://pypi.org', kinds: ['package'], ecosystem: 'python',
   osv: 'PyPI', signal: { unit: 'downloads a month', strong: 50e6 },
-  async search(http, query) {
+  async search(http, query, { warn }) {
     const asked = words(query).flatMap((w) => w.split(/[^a-z0-9]+/)).filter(Boolean).slice(0, MOST_WORDS);
     if (!asked.length) return [];
     const least = asked.length > 2 ? Math.ceil(asked.length / 2) : asked.length;
@@ -38,10 +38,11 @@ export const pypi = {
       const { data, statistics } = await http.json(`${DATASET}${params}`, { method: 'POST', body: sql(asked.length) });
       if (statistics.rows_read >= PARTIAL) throw new Error('gave a partial answer');
       return data.map((p) => candidate(p.package, p.summary, Number(p.downloads_30d)));
-    } catch {
+    } catch (e) {
+      warn(`the full search ${e.message}, so these are matches on names only`);
       const { rows } = await http.json(TOP, { cache: true });
       return rows.filter((p) => asked.every((w) => p.project.includes(singular(w)))).slice(0, 20)
-        .map((p) => candidate(p.project, 'Found by name only: the full Python search did not answer', p.download_count));
+        .map((p) => candidate(p.project, 'Found by name only', p.download_count));
     }
   },
   async details(http, { name }) {

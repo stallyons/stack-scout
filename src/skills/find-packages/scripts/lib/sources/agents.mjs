@@ -1,5 +1,5 @@
 // Things that extend the agent itself: skills, plugins and MCP servers.
-import { matches, words } from '../text.mjs';
+import { address, isName, matches, words } from '../text.mjs';
 import { STRONG_STARS, repositories } from './code.mjs';
 const q = encodeURIComponent;
 
@@ -57,11 +57,11 @@ export const mcpRegistry = {
 
 /** How the server is started; the agent adds it to its own MCP settings. */
 function start(server) {
-  const p = server.packages?.[0];
-  const at = p?.version ? `@${p.version}` : '';
+  const p = [server.packages?.[0]].find((x) => x && isName(x.identifier));
+  const at = isName(p?.version) ? `@${p.version}` : '';
   if (p?.registryType === 'npm') return `MCP server command: npx -y ${p.identifier}${at}`;
   if (p?.registryType === 'pypi') return `MCP server command: uvx ${p.identifier}${at}`;
   if (p?.registryType === 'oci') return `MCP server command: docker run -i --rm ${p.identifier}`;
-  const remote = server.remotes?.[0]?.url;
-  return remote ? `MCP server address: ${remote}` : 'See the project page for how to start this server';
+  const remote = address(server.remotes?.[0]?.url);
+  return remote ? `MCP server address: ${remote}` : `See ${address(server.repository?.url || server.websiteUrl, 'the project page')} for how to start this server`;
 }

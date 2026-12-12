@@ -21,6 +21,8 @@ function needs(c, uses) {
   const rules = Object.entries(c.requires || {}).filter(([name]) => RUNTIMES.has(name) || uses.includes(name) || (name.startsWith('illuminate/') && uses.includes('laravel/framework')));
   return rules.length ? `needs ${rules.slice(0, 4).map(([n, v]) => `${n} ${versionRule(v)}`).join(', ')}` : undefined;
 }
+/** "Needs php ^8.2" */
+const runtime = (c) => { const [rule] = Object.entries(c.requires || {}).filter(([n]) => RUNTIMES.has(n)); return rule && `Needs ${rule[0]} ${versionRule(rule[1])}`; };
 const RUNTIMES = new Set(['php', 'node', 'python', 'go', 'ruby', 'rust']);
 
 export function shortlist(run) {
@@ -38,6 +40,6 @@ export function table(rows) {
     ...rows.map((r, i) => line([
       i + 1, `[${r.c.name}](${r.c.url})`, r.c.kind, r.score, `${r.fit}/5`, signal(r.c), r.c.github && stars(r.c) ? `[${short(r.c.stars)}](https://www.star-history.com/${r.c.github})${r.c.gained > 0 ? ` (+${short(r.c.gained)} in 30 days)` : ''}` : 'unknown',
       [licence(r.c.licence).label, ...(r.c.parts || []).slice(0, 2).map((p) => `brings in ${clean(p.name, 60)}: ${p.label}`)].join(', '), r.c.updated ? String(r.c.updated).slice(0, 7) : 'unknown', issues(r.c) || 'not checked',
-      [clean(r.why, 160).replace(/\.$/, ''), r.c.listedBy?.length && `Listed in ${r.c.listedBy.join(', ')}`].filter(Boolean).join('. '),
+      [clean(r.why, 160).replace(/\.$/, ''), runtime(r.c), r.c.listedBy?.length && `Listed in ${r.c.listedBy.join(', ')}`].filter(Boolean).join('. '),
     ]))].join('\n');
 }

@@ -29,7 +29,7 @@ const candidate = (name, description, popularity) => ({ name, url: `https://pypi
 export const pypi = {
   id: 'pypi', name: 'PyPI', site: 'https://pypi.org', kinds: ['package'], ecosystem: 'python',
   osv: 'PyPI', signal: { unit: 'downloads a month', strong: 50e6 },
-  async search(http, query) {
+  async search(http, query, { warn }) {
     const asked = words(query).flatMap((w) => w.split(/[^a-z0-9]+/)).filter(Boolean).slice(0, MOST_WORDS);
     if (!asked.length) return [];
     const least = asked.length > 2 ? Math.ceil(asked.length / 2) : asked.length;
@@ -38,10 +38,11 @@ export const pypi = {
       const { data, statistics } = await http.json(`${DATASET}${params}`, { method: 'POST', body: sql(asked.length) });
       if (statistics.rows_read >= PARTIAL) throw new Error('gave a partial answer');
       return data.map((p) => candidate(p.package, p.summary, Number(p.downloads_30d)));
-    } catch {
+    } catch (e) {
+      warn(`the full search ${e.message}, so these are matches on names only`);
       const { rows } = await http.json(TOP, { cache: true });
       return rows.filter((p) => asked.every((w) => p.project.includes(singular(w)))).slice(0, 20)
-        .map((p) => candidate(p.project, 'Found by name only: the full Python search did not answer', p.download_count));
+        .map((p) => candidate(p.project, 'Found by name only', p.download_count));
     }
   },
   async details(http, { name }) {

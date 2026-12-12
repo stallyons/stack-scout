@@ -6,7 +6,7 @@ All facts verified 2026-12-12. Every source is free and works without an account
 
 ## How the score works
 
-Score (0 to 100) = 50 fit + 20 popularity + 15 reputation + 15 upkeep, minus 10 when the latest version has known vulnerabilities.
+Score (0 to 100) = 72 fit + 12 popularity + 8 reputation + 8 upkeep, minus 10 when the latest version has known vulnerabilities. Two levels of fit weigh more than everything else together, so a famous package that fits badly cannot win.
 
 | Part | Comes from |
 |---|---|
@@ -40,7 +40,7 @@ Numbers of different sources are never compared directly: 1 million npm download
 | [OpenAlternative](https://openalternative.co) | alternatives to commercial products | stars |
 | [Best of JS](https://bestofjs.org) | JavaScript projects | stars |
 
-Switch one off in the Sources table of `stack-scout.md`.
+Switch one off in the Sources table of `stack-scout.md`. Maven Central still asks GitHub and awesome-java when those are off, because it has no search of its own.
 
 ## Where the evidence comes from
 

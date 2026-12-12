@@ -1,6 +1,6 @@
 // Ask the sources and turn their answers into a shortlist.
 import { http } from './http.mjs';
-import { clean, githubName } from './text.mjs';
+import { address, clean, githubName, isName } from './text.mjs';
 import { popularity } from './score.mjs';
 import { addEvidence, addStars } from './evidence.mjs';
 import { sourceById } from './sources/index.mjs';
@@ -18,44 +18,49 @@ export async function search(env, { queries, sources, filters, limit, kinds, eco
   const lists = merge(answers.map(({ found }) => unique(found))).map((l) => notTooMany(l.filter((c) => kinds.includes(c.kind))));
   const unmeasured = lists.map((l) => l.filter((c) => !Number.isFinite(c.popularity)));
   const starless = await addStars(web, takeTurns(unmeasured, 100));
-  const { candidates, problems } = await addEvidence(web, fill(lists.map((l) => l.filter(keep).sort(byPromise)), limit));
+  const { candidates, problems } = await addEvidence(web, fill(lists.map((l) => l.filter(keep).sort(byExpectation)), limit));
   return { asked: answers.map(({ found, ...a }) => ({ ...a, found: found.length })), dropped, problems: [...new Set([...starless, ...problems])], candidates: withoutTwins(candidates.filter(keep)) };
 }
 
 async function ask(web, source, queries, context) {
-  const results = await Promise.allSettled(queries.map((query) => source.search(web, query, context)));
+  const warnings = [];
+  const warn = (message) => warnings.push(message);
+  const results = await Promise.allSettled(queries.map((query) => source.search(web, query, { ...context, warn })));
   const failed = results.find((r) => r.status === 'rejected');
   const found = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []).map((c, i, all) => ({
     ...c, source: source.id, kind: c.kind || source.kinds[0], position: i / Math.max(20, all.length), name: clean(c.name, 120), description: clean(c.description),
+    url: address(c.url, source.site), unusual: !source.curated && !isName(c.name),
   })));
-  return { id: source.id, ok: !failed, error: failed && clean(failed.reason.message), found };
+  const error = failed?.reason.message || warnings[0];
+  return { id: source.id, ok: !error, error: error && clean(error), found };
 }
 
 /** Best first: what the source put on top, and what people use. */
-const promise = (c) => (sourceById(c.source).unranked ? use(c) : 0.5 * (1 - c.position) + 0.5 * use(c));
+const expectation = (c) => (sourceById(c.source).unranked ? usage(c) : 0.5 * (1 - c.position) + 0.5 * usage(c));
 /** Packages that others build on are used for themselves. Downloads alone also count parts that only come along with something else. */
-const use = (c) => (c.dependents === undefined ? popularity(c) : 0.2 * popularity(c) + 0.8 * Math.min(1, Math.log10(1 + c.dependents) / 3));
-const byPromise = (a, b) => promise(b) - promise(a) || a.name.localeCompare(b.name);
+const usage = (c) => (c.dependents === undefined ? popularity(c) : 0.2 * popularity(c) + 0.8 * Math.min(1, Math.log10(1 + c.dependents) / 3));
+const byExpectation = (a, b) => expectation(b) - expectation(a) || a.name.localeCompare(b.name);
 
 /** One entry per name, best first. */
 function unique(found) {
   const best = new Map();
   for (const c of found) if (!best.has(c.name) || best.get(c.name).position > c.position) best.set(c.name, c);
-  return [...best.values()].sort(byPromise);
+  return [...best.values()].sort(byExpectation);
 }
 
 const repoOf = (c) => githubName(c.repo)?.toLowerCase();
 
-/** A curated entry vouches for what other sources found in the same repository, and is a candidate only when nobody else found it. */
+/** Curated entries vouch for what other sources found in the same repository. A candidate that is just a whole repository gives way to one with a name of its own. */
 function merge(lists) {
   const all = lists.flat().filter(repoOf);
   const curated = (c) => Boolean(sourceById(c.source).curated);
   const vouched = new Map();
   for (const c of all.filter(curated)) vouched.set(repoOf(c), [...(vouched.get(repoOf(c)) || []), ...c.listedBy]);
   const keyOf = (c) => `${c.kind} ${repoOf(c)}`;
-  const seen = new Set(all.filter((c) => !curated(c)).map(keyOf));
+  const whole = (c) => c.name.toLowerCase() === repoOf(c) && c.kind !== 'package';
+  const seen = new Set(all.filter((c) => !whole(c)).map(keyOf));
   const isNew = (c) => !seen.has(keyOf(c)) && Boolean(seen.add(keyOf(c)));
-  return lists.map((list) => list.filter((c) => !curated(c) || !repoOf(c) || isNew(c))
+  return lists.map((list) => list.filter((c) => !whole(c) || isNew(c))
     .map((c) => ({ ...c, listedBy: [...new Set([...(c.listedBy || []), ...(vouched.get(repoOf(c)) || [])])] })));
 }
 
@@ -64,7 +69,7 @@ const MOST_PER_REPO = 2;
 /** Large repositories publish dozens of packages. The most used may stay. */
 function notTooMany(list) {
   const count = new Map();
-  const stays = new Set([...list].sort((a, b) => use(b) - use(a) || byPromise(a, b)).filter((c) => {
+  const stays = new Set([...list].sort((a, b) => usage(b) - usage(a) || byExpectation(a, b)).filter((c) => {
     const key = c.kind === 'package' && repoOf(c);
     if (!key) return true;
     count.set(key, (count.get(key) || 0) + 1);

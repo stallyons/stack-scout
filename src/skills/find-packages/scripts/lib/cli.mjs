@@ -46,16 +46,21 @@ function list(value, allowed, option) {
 
 function judged(run, fits = [], filters, now) {
   if (!fits.length) throw new Error('Give at least one --fit "<number>=<0 to 5> <reason>"');
+  const seen = new Set();
   return fits.map((f) => {
-    const [, id, fit, why] = /^\s*(\d+)\s*=\s*([0-5])\b[\s:,-]*(.*)$/s.exec(f) || [];
+    const [, id, fit, why] = /^\s*(\d+)\s*=\s*([0-5])(?=[\s:,-]|$)[\s:,-]*(.*)$/s.exec(f) || [];
     if (!id) throw new Error(`--fit "${f}" is not readable. Write "<number>=<0 to 5> <reason>", for example "3=5 Made for Laravel"`);
     const c = run.candidates.find((x) => x.id === Number(id));
     if (!c) throw new Error(`--fit "${f}": there is no candidate ${id} in this search`);
+    if (!why.trim()) throw new Error(`--fit "${f}" needs a reason the user can read, for example "${id}=${fit} Made for Laravel"`);
+    if (seen.has(c.id)) throw new Error(`--fit names candidate ${id} twice`);
+    seen.add(c.id);
     return { c, fit: Number(fit), why, score: score(c, Number(fit), filters, now) };
   });
 }
 
 const SHOW_DROPPED = 8;
+const LONGEST_QUERY = 80;
 
 const commands = {
   async profile(env) {
@@ -80,6 +85,8 @@ const commands = {
     const before = opts.add ? loadRun(env, opts.add) : undefined;
     if (!opts.need && !before) throw new Error('Say what the project is missing: --need "<one sentence>"');
     if (!opts.query?.length) throw new Error('Give at least one short search phrase: --query "<two or three words>"');
+    const long = opts.query.find((x) => x.length > LONGEST_QUERY);
+    if (long) throw new Error(`--query "${clean(long, 40)}" is too long. Queries go to public services: write a short phrase of technologies and tasks, at most ${LONGEST_QUERY} characters`);
     const project = profile(env.cwd);
     const ecosystems = opts.ecosystems ? list(opts.ecosystems, ECOSYSTEMS, '--ecosystems') : project.ecosystems;
     const kinds = list(opts.kinds, KINDS, '--kinds');
@@ -90,8 +97,9 @@ const commands = {
     if (!Number.isInteger(limit) || limit < 1 || limit > 60) throw new Error('--limit must be a whole number from 1 to 60');
     const { asked, dropped, problems, candidates: found } = await search(env, { queries: opts.query, sources, filters: scout.filters, limit, kinds, ecosystems });
     const old = before?.candidates || [];
-    const known = new Set(old.map((c) => `${c.source} ${c.name}`));
-    const candidates = found.filter((c) => !known.has(`${c.source} ${c.name}`)).map((c, i) => ({ ...c, id: old.length + i + 1 }));
+    const keyOf = (c) => `${c.kind} ${(c.kind === 'package' && sourceById(c.source).ecosystem) || ''} ${c.name.toLowerCase()}`;
+    const known = new Set(old.map(keyOf));
+    const candidates = found.filter((c) => !known.has(keyOf(c))).map((c, i) => ({ ...c, id: old.length + i + 1 }));
     const run = { id: before?.id || newId(env, opts), need: before?.need || opts.need, queries: opts.query, uses: project.uses, asked, dropped, problems, candidates };
     saveRun(env, before ? { ...run, queries: [...before.queries, ...opts.query], asked: together(before.asked, asked), candidates: [...old, ...candidates] } : run);
     const failed = [...asked.filter((a) => !a.ok).map((a) => `${sourceById(a.id).name}: ${a.error}`), ...problems];
@@ -116,15 +124,17 @@ const commands = {
   async decide(env, opts) {
     const run = loadRun(env, opts.run);
     const shown = (run.rows || []).map((id) => run.candidates.find((c) => c.id === id));
-    if (!shown.length) throw new Error(`Nothing was shown for search ${run.id} yet. Run \`report\` first, then decide with --install or --none.`);
+    const scout = openScoutFile(env.cwd);
+    if (!shown.length && opts.none) scout.addSearch({ id: run.id, date: today(env), need: clean(run.need, 200), body: summary(run) });
+    else if (!shown.length) throw new Error(`Nothing was shown for search ${run.id} yet. Run \`report\` first, then decide with --install or --none.`);
     if (Boolean(opts.install) === Boolean(opts.none)) throw new Error('Say what the user chose: --install <table rows> or --none');
-    const picked = opts.none ? [] : opts.install.split(',').map((n) => {
-      const c = shown[Number(n.trim()) - 1];
-      if (!c) throw new Error(`--install ${n.trim()}: the table has rows 1 to ${shown.length}`);
+    const picked = opts.none ? [] : [...new Set(opts.install.split(',').map((n) => Number(n.trim())))].map((n) => {
+      const c = shown[n - 1];
+      if (!c) throw new Error(`--install ${opts.install}: the table has rows 1 to ${shown.length}`);
       return c;
     });
     const what = picked.length ? picked.map((c) => c.name).join(', ') : 'nothing';
-    openScoutFile(env.cwd).decide(run.id, [`install ${what} (${today(env)})`, opts.note && clean(opts.note, 300)].filter(Boolean).join('. '));
+    scout.decide(run.id, today(env), { what: `install ${what}`, note: opts.note && clean(opts.note, 300) });
     env.out(picked.length ? `Recorded in ${FILE}. Commands for what the user chose:\n${picked.map((c) => installCommand(c, env.cwd)).join('\n')}` : `Recorded in ${FILE}: nothing to install.`);
   },
 };
