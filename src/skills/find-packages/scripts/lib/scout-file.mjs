@@ -70,6 +70,14 @@ export function openScoutFile(dir) {
     filters: Object.fromEntries(FILTERS.map((f) => [f.key, setting(f.name, f.type, f.start)])),
     uses: (source) => setting(source.name, USE, 'yes') === 'yes',
 
+    /** Returns true when the file was made now. */
+    create() {
+      if (text !== null) return false;
+      text = fresh();
+      save();
+      return true;
+    },
+
     /** Newest first. Reporting the same search again replaces its entry. */
     addSearch({ id, date, need, body }) {
       text ??= fresh();

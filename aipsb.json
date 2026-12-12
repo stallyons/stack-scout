@@ -12,7 +12,16 @@
   },
   "repository": "https://github.com/stallyons/stack-scout",
   "homepage": "https://github.com/stallyons/stack-scout",
-  "keywords": [],
+  "keywords": [
+    "packages",
+    "dependencies",
+    "open-source",
+    "discovery",
+    "recommendations",
+    "mcp",
+    "agent-skills",
+    "docker"
+  ],
   "targets": [
     "agent-skills",
     "claude",

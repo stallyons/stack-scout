@@ -59,10 +59,12 @@ const commands = {
     const { manifests } = profile(env.cwd);
     const scout = openScoutFile(env.cwd);
     const earlier = scout.decisions();
+    const created = scout.create();
     env.out([
       ...manifests.map((m) => `${m.ecosystem}: ${m.file}\n  ${Object.entries(m.uses).map(([name, v]) => `${clean(name, 80)}${v === '*' ? '' : ` ${versionRule(v)}`}`).join(', ') || 'nothing yet'}`),
       !manifests.length && 'No project files found here. Ask the user what the project is built with.',
       `Filters: ${scout.describe()}`,
+      created && `Created ${FILE} with these filters and the list of sources. Edit it there to change what a search returns.`,
       earlier.length && `Earlier decisions in ${FILE}:\n${earlier.join('\n')}`,
     ].filter(Boolean).join('\n\n'));
   },

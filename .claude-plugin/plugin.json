@@ -9,5 +9,15 @@
   },
   "homepage": "https://github.com/stallyons/stack-scout",
   "repository": "https://github.com/stallyons/stack-scout",
-  "license": "MIT"
+  "license": "MIT",
+  "keywords": [
+    "packages",
+    "dependencies",
+    "open-source",
+    "discovery",
+    "recommendations",
+    "mcp",
+    "agent-skills",
+    "docker"
+  ]
 }

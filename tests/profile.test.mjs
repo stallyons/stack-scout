@@ -51,3 +51,12 @@ test('sources lists every source, what it finds and whether it is on', async (t)
   for (const name of ['npm', 'Packagist', 'PyPI', 'pkg.go.dev', 'NuGet', 'Maven Central', 'RubyGems', 'crates.io', 'GitHub', 'Docker Hub', 'skills.sh', 'MCP Registry', 'OpenAlternative', 'Best of JS', 'awesome-selfhosted']) assert.ok(text.includes(`| ${name} |`), name);
   assert.match(text, /\| Best of JS \| repositories \(node\) \| yes \|/);
 });
+
+test('profile creates stack-scout.md, so that limits can be set before the first search', async (t) => {
+  const { w, text } = await profile(t, { 'composer.json': {} });
+  assert.match(text, /Created stack-scout\.md/);
+  w.write('stack-scout.md', w.read('stack-scout.md').replace('| Copyleft licences | show |', '| Copyleft licences | hide |'));
+  const again = await w.scout('profile');
+  assert.match(again.text, /copyleft licences hide/);
+  assert.doesNotMatch(again.text, /Created/);
+});
