@@ -5,6 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-12
 ### Added
 
 - `find-packages` skill: the agent states the need, searches, judges how well each candidate fits the project, and shows up to 10 recommendations in one table. It installs only what you choose.

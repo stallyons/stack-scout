@@ -240,7 +240,7 @@ Built with the [AI Plugin & Skill Builder](https://github.com/stallyons/ai-plugi
 
 ## Version and changelog
 
-Current version: 0.1.0. See [CHANGELOG.md](CHANGELOG.md).
+Current version: 1.0.0. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Getting help
 
