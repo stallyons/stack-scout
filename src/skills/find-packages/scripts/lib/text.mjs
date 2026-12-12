@@ -4,6 +4,7 @@
 export function clean(value, max = 140) {
   const s = String(value ?? '')
     .replace(/<[^>]*>/g, ' ')
+    .replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e])
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ')
     .replace(/[|`<>]/g, ' ')
@@ -19,4 +20,15 @@ export function short(n) {
     if (n >= size) return `${Number((n / size).toFixed(n / size < 10 ? 1 : 0))}${unit}`;
   }
   return String(Math.round(n));
+}
+
+const words = (s) => String(s ?? '').toLowerCase().split(/[^\p{L}\p{N}+#]+/u).filter(Boolean);
+
+/** True when every word of the query starts a word of the text. A plural also finds the singular. */
+export function matches(text, query) {
+  const have = words(text);
+  return words(query).every((w) => {
+    const stem = w.length > 3 ? w.replace(/s$/, '') : w;
+    return have.some((h) => h.startsWith(stem));
+  });
 }

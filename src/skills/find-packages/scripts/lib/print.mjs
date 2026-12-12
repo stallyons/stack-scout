@@ -5,7 +5,7 @@ import { clean, short } from './text.mjs';
 export const signal = (c) => (Number.isFinite(c.popularity) ? `${short(c.popularity)} ${sourceById(c.source).signal.unit}` : 'unknown');
 
 export function shortlist(run) {
-  return run.candidates.map((c) => `[${c.id}] ${c.kind} ${c.name} | ${signal(c)} | ${sourceById(c.source).name}\n    ${c.description || 'no description'}`).join('\n');
+  return run.candidates.map((c) => `[${c.id}] ${c.kind} ${c.name} | ${signal(c)} | ${[sourceById(c.source).name, c.badge].filter(Boolean).join(' | ')}\n    ${c.description || 'no description'}`).join('\n');
 }
 
 export function table(rows) {

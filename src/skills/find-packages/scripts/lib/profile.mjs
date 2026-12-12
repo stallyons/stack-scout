@@ -1,19 +1,35 @@
 // What the project already uses, read from its manifest files. Nothing here leaves the machine.
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 const json = (text) => { try { return JSON.parse(text); } catch { return {}; } };
+const pairs = (text, re) => Object.fromEntries([...text.matchAll(re)].map((m) => [m[1], m[2] || '*']));
 
 const MANIFESTS = [
-  { ecosystem: 'node', file: 'package.json', uses: (t) => { const p = json(t); return { ...p.dependencies, ...p.devDependencies }; } },
-  { ecosystem: 'php', file: 'composer.json', uses: (t) => { const p = json(t); return { ...p.require, ...p['require-dev'] }; } },
+  { ecosystem: 'node', file: /^package\.json$/, uses: (t) => { const p = json(t); return { ...p.dependencies, ...p.devDependencies }; } },
+  { ecosystem: 'php', file: /^composer\.json$/, uses: (t) => { const p = json(t); return { ...p.require, ...p['require-dev'] }; } },
+  { ecosystem: 'go', file: /^go\.mod$/, uses: (t) => pairs(t, /^\s*(?:require\s+)?([\w.-]+\.[\w.-]+\/\S+)\s+(v\S+)/gm) },
+  { ecosystem: 'dotnet', file: /\.(cs|fs|vb)proj$/, uses: (t) => pairs(t, /<PackageReference\s+Include="([^"]+)"(?:\s+Version="([^"]+)")?/g) },
+  { ecosystem: 'ruby', file: /^Gemfile$/, uses: (t) => pairs(t, /^\s*gem\s+['"]([^'"]+)['"](?:\s*,\s*['"]([^'"]+)['"])?/gm) },
 ];
+const SKIP = new Set(['node_modules', 'vendor', 'dist', 'build', 'target', 'bin', 'obj', 'venv']);
+const DEPTH = 3; // deep enough for src/App/App.csproj and packages/api/package.json
+
+function manifests(root, dir = root, depth = 0) {
+  const found = [];
+  for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      if (depth < DEPTH - 1 && !e.name.startsWith('.') && !SKIP.has(e.name)) found.push(...manifests(root, full, depth + 1));
+    } else {
+      const m = e.isFile() && MANIFESTS.find((x) => x.file.test(e.name));
+      if (m) found.push({ ecosystem: m.ecosystem, file: path.relative(root, full).replaceAll('\\', '/'), uses: m.uses(readFileSync(full, 'utf8')) });
+    }
+  }
+  return found;
+}
 
 export function profile(dir) {
-  const found = [];
-  for (const m of MANIFESTS) {
-    const file = path.join(dir, m.file);
-    if (existsSync(file)) found.push({ ecosystem: m.ecosystem, file: m.file, uses: m.uses(readFileSync(file, 'utf8')) });
-  }
+  const found = manifests(dir);
   return { manifests: found, ecosystems: [...new Set(found.map((f) => f.ecosystem))] };
 }
