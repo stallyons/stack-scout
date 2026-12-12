@@ -11,4 +11,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - 19 free sources: npm, Packagist, PyPI, pkg.go.dev, NuGet, Maven Central, RubyGems, crates.io, GitHub, Docker Hub, skills.sh, the Claude plugin directory, GitHub plugin repositories, the MCP Registry, awesome lists, awesome-selfhosted, OpenAlternative, Best of JS and awesome-mcp-servers.
 - Evidence for every candidate: licence, last update, version rules, known vulnerabilities, stars, and copyleft parts that a Node, PHP or Python package brings along.
 - `stack-scout.md` in your project: editable filters and sources, search history and decisions.
-- Packages for 17 agent platforms.
+- Packages for 17 agent platforms. 13 agents install the plugin and run its script in a repeatable Docker lab (`tests/lab`); Cursor and Devin need an account and were not tested.

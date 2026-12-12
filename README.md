@@ -59,7 +59,7 @@ codex plugin add stack-scout@stack-scout
 
 Codex shows the model only the names of skills. If it does not start by itself, ask for it: "use find-packages".
 
-**Agent Plugins clients** (Codex, Copilot, Cursor, Devin Desktop, Kiro, Hermes): install this repository as a plugin with the client's own command; the package root holds `plugin.json`, `skills/` and `mcp.json`.
+**Agent Plugins clients** (Codex, Copilot, Cursor, Devin Desktop, Kiro, Hermes): install this repository as a plugin with the client's own command; the package root holds `plugin.json` and `skills/`.
 
 **Google Antigravity:**
 
@@ -127,7 +127,7 @@ muse plugins install ./stack-scout
 muse plugins approve stack-scout
 ```
 
-Restart open Muse sessions so the SessionStart hook takes effect.
+Restart open Muse sessions after installing.
 
 **Grok Build CLI:**
 
@@ -198,23 +198,31 @@ All settings are in `stack-scout.md`. Nothing else is required. Two environment 
 
 ## Compatibility
 
-- `agent-skills`: Agent Skills (portable SKILL.md)
-- `claude`: Claude Code plugin and marketplace
-- `codex`: OpenAI Codex / ChatGPT plugin
-- `agent-plugins`: Agent Plugins 1.0 (portable plugin)
-- `antigravity`: Google Antigravity plugin
-- `gemini`: Gemini CLI extension (legacy)
-- `copilot`: GitHub Copilot plugin
-- `cursor`: Cursor plugin
-- `hermes`: Hermes Agent plugin
-- `opencode`: OpenCode plugin
-- `pi`: Pi package
-- `kimi`: Kimi Code plugin
-- `devin`: Devin CLI plugin
-- `muse`: Muse plugin
-- `grok`: Grok Build CLI plugin (rides on the Claude plugin)
-- `droid`: Factory Droid (rides on the Claude plugin)
-- `qwen`: Qwen Code (rides on the Claude plugin)
+Tested on 2026-12-12 in Docker with the real command line of each agent and a fake model, installed from a local copy of this repository. "Script ran" means the agent loaded the skill and ran the plugin's own script, which created `stack-scout.md` in a test project.
+
+| Agent | Version | Installs | Model sees the description | Script ran |
+|---|---|---|---|---|
+| Claude Code | 2.1.346 | yes | yes | yes |
+| OpenAI Codex | 0.177.3 | yes | name only | yes |
+| Gemini CLI | 0.73.0 | yes | yes | yes |
+| GitHub Copilot CLI | 1.0.125 | yes | yes | yes |
+| Google Antigravity CLI | 1.5.30 | yes | yes | yes |
+| OpenCode V1 | 1.19.6 | yes | yes | yes |
+| OpenCode V2 | 2.5.1 | yes | yes | yes |
+| Pi | 1.10.0 | yes | yes | yes |
+| Hermes Agent | 1.0.2 | yes | shortened | yes |
+| Kimi Code | 2.10.0 | yes | shortened | yes |
+| Muse | 1.4.28 | yes | yes | yes |
+| Grok Build | 2.0.15 | yes | yes | yes |
+| Factory Droid | 1.33.0 | yes | shortened | yes |
+| Qwen Code | 0.29.10 | yes | yes | yes |
+| `npx skills` (any Agent Skills client) | 1.10.1 | yes | not applicable | not applicable |
+| Cursor CLI | 2026.12.10-bbb5732 | not tested: needs an account | | |
+| Devin CLI | 3000.17.16 | not tested: needs an account | | |
+
+A fake model always loads the skill, so this shows that the plugin arrives and works, not that a real model picks it at the right moment. Where the model sees only the name, or a shortened description, ask for "find-packages" if it does not start by itself.
+
+Other clients that read Agent Plugins 1.0 packages (`plugin.json`) or Agent Skills folders should work too, but were not tested. Run the tests yourself with `node tests/lab/run.mjs`.
 
 ## Development
 
@@ -223,6 +231,7 @@ Edit files under `src/`, `tests/` and `docs/`. The folder `skills/` and the mani
 ```bash
 node tests/run.mjs                   # tests, no network needed
 node tests/live/check-sources.mjs    # asks every source one real question
+node tests/lab/run.mjs claude        # installs the plugin in a real agent, in Docker
 npm run build                        # writes every agent's files from src/
 npm run validate                     # strict checks
 ```
