@@ -8,19 +8,20 @@ const MOST_WORDS = 4;
 // The server stops reading at 1 billion rows and then answers with part of the result, without an error.
 const PARTIAL = 990e6;
 
-/** Words travel as parameters, never as part of the SQL. */
+/** Words travel as parameters, never as part of the SQL. `least` words must match; the exact name comes first, then more words, then more downloads. */
 function sql(count) {
-  const each = Array.from({ length: count }, (_, i) => `(positionCaseInsensitive(name,{s${i}:String})>0
-    OR hasTokenCaseInsensitive(summary,{w${i}:String}) OR hasTokenCaseInsensitive(summary,{s${i}:String})
-    OR hasTokenCaseInsensitive(keywords,{w${i}:String}) OR hasTokenCaseInsensitive(keywords,{s${i}:String}))`);
+  const each = Array.from({ length: count }, (_, i) => {
+    const inText = (column) => [`w${i}`, `s${i}`, `p${i}`].map((p) => `hasTokenCaseInsensitive(${column},{${p}:String})`).join(' OR ');
+    return `max(positionCaseInsensitive(name,{s${i}:String})>0 OR ${inText('summary')} OR ${inText('keywords')})`;
+  });
   return `WITH c AS (
-  SELECT lower(replaceRegexpAll(name,'[-_.]+','-')) AS n, argMax(summary,upload_time) AS s
-  FROM projects WHERE ${each.join(' AND ')} GROUP BY n)
+  SELECT lower(replaceRegexpAll(name,'[-_.]+','-')) AS n, argMax(summary,upload_time) AS s, ${each.join(' + ')} AS hits
+  FROM projects GROUP BY n HAVING hits >= {least:UInt8})
 SELECT c.n AS package, c.s AS summary, d.dl AS downloads_30d
 FROM c INNER JOIN (
   SELECT project, sum(count) AS dl FROM pypi_downloads_per_day
   WHERE date > today()-31 AND project IN (SELECT n FROM c) GROUP BY project) d ON d.project = c.n
-ORDER BY downloads_30d DESC LIMIT 20 FORMAT JSON`;
+ORDER BY c.n = {exact:String} DESC, 2 * c.hits + log10(downloads_30d) DESC LIMIT 20 FORMAT JSON`;
 }
 
 const candidate = (name, description, popularity) => ({ name, url: `https://pypi.org/project/${name}/`, description, popularity, install: `pip install ${name}` });
@@ -31,7 +32,8 @@ export const pypi = {
   async search(http, query) {
     const asked = words(query).flatMap((w) => w.split(/[^a-z0-9]+/)).filter(Boolean).slice(0, MOST_WORDS);
     if (!asked.length) return [];
-    const params = asked.map((w, i) => `&param_w${i}=${w}&param_s${i}=${singular(w)}`).join('');
+    const least = asked.length > 2 ? Math.ceil(asked.length / 2) : asked.length;
+    const params = `${asked.map((w, i) => `&param_w${i}=${w}&param_s${i}=${singular(w)}&param_p${i}=${singular(w)}s`).join('')}&param_least=${least}&param_exact=${asked.join('-')}`;
     try {
       const { data, statistics } = await http.json(`${DATASET}${params}`, { method: 'POST', body: sql(asked.length) });
       if (statistics.rows_read >= PARTIAL) throw new Error('gave a partial answer');

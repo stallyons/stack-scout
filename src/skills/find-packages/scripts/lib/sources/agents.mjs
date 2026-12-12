@@ -61,8 +61,9 @@ export const mcpRegistry = {
 /** How the server is started; the agent adds it to its own MCP settings. */
 function start(server) {
   const p = server.packages?.[0];
-  if (p?.registryType === 'npm') return `MCP server command: npx -y ${p.identifier}`;
-  if (p?.registryType === 'pypi') return `MCP server command: uvx ${p.identifier}`;
+  const at = p?.version ? `@${p.version}` : '';
+  if (p?.registryType === 'npm') return `MCP server command: npx -y ${p.identifier}${at}`;
+  if (p?.registryType === 'pypi') return `MCP server command: uvx ${p.identifier}${at}`;
   if (p?.registryType === 'oci') return `MCP server command: docker run -i --rm ${p.identifier}`;
   const remote = server.remotes?.[0]?.url;
   return remote ? `MCP server address: ${remote}` : 'See the project page for how to start this server';

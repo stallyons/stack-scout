@@ -8,6 +8,7 @@ import { http } from './http.mjs';
 import { addParts, addTrend } from './evidence.mjs';
 import { score } from './score.mjs';
 import { loadRun, saveRun } from './runs.mjs';
+import { installCommand } from './install.mjs';
 import { shortlist, table } from './print.mjs';
 import { FILE, openScoutFile } from './scout-file.mjs';
 import { clean, versionRule } from './text.mjs';
@@ -109,7 +110,7 @@ const commands = {
     await Promise.all([addTrend(web, rows.map((r) => r.c)), addParts(web, rows.map((r) => r.c))]);
     const result = table(rows);
     scout.addSearch({ id: run.id, date: today(env), need: clean(run.need, 200), body: `${summary(run)}\n\n${result}` });
-    env.out(`${result}\n\nInstall commands:\n${rows.map((r, i) => `${i + 1}. ${r.c.install}`).join('\n')}\n\nSaved in ${FILE}. Ask the user which rows to install, then run: decide --run ${run.id} --install <rows> (or --none)`);
+    env.out(`${result}\n\nInstall commands:\n${rows.map((r, i) => `${i + 1}. ${installCommand(r.c, env.cwd)}`).join('\n')}\n\nSaved in ${FILE}. Ask the user which rows to install, then run: decide --run ${run.id} --install <rows> (or --none)`);
   },
 
   async decide(env, opts) {
@@ -124,7 +125,7 @@ const commands = {
     });
     const what = picked.length ? picked.map((c) => c.name).join(', ') : 'nothing';
     openScoutFile(env.cwd).decide(run.id, [`install ${what} (${today(env)})`, opts.note && clean(opts.note, 300)].filter(Boolean).join('. '));
-    env.out(picked.length ? `Recorded in ${FILE}. Commands for what the user chose:\n${picked.map((c) => c.install).join('\n')}` : `Recorded in ${FILE}: nothing to install.`);
+    env.out(picked.length ? `Recorded in ${FILE}. Commands for what the user chose:\n${picked.map((c) => installCommand(c, env.cwd)).join('\n')}` : `Recorded in ${FILE}: nothing to install.`);
   },
 };
 

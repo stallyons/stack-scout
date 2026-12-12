@@ -3,7 +3,11 @@ import { sourceById } from './sources/index.mjs';
 import { clean, short, versionRule } from './text.mjs';
 import { licence } from './licence.mjs';
 
-export const signal = (c) => (Number.isFinite(c.popularity) ? `${short(c.popularity)} ${sourceById(c.source).signal.unit}` : 'unknown');
+export const signal = (c) => {
+  const own = sourceById(c.source).signal;
+  if (!own) return '-'; // this source has no number of its own, the stars column speaks for it
+  return Number.isFinite(c.popularity) ? `${short(c.popularity)} ${own.unit}` : 'unknown';
+};
 
 const stars = (c) => (Number.isFinite(c.stars) ? `${short(c.stars)} star${c.stars === 1 ? '' : 's'}` : undefined);
 const issues = (c) => {

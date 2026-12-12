@@ -59,7 +59,7 @@ The script gathers facts (popularity, licence, upkeep, known vulnerabilities) an
    | 2 | Only helps with part of it |
    | 0 to 1 | Wrong job, wrong platform, or its version rules exclude this project |
 
-   Compare each `needs` rule with the versions from step 1. Open the project page when the description does not settle the fit. Judge only fit: popularity, licence and upkeep are already in the score. Done when each candidate you pass on was judged on what it does, not on its name.
+   Compare each `needs` rule with the versions from step 1. Open the project page when the description does not settle the fit, and for every candidate you might pick: look for "maintenance mode", a missing licence, and companions it cannot work without. Name a needed companion in the reason instead of giving it a row of its own. Judge only fit: popularity, licence and upkeep are already in the score. Done when each candidate you pass on was judged on what it does, not on its name.
 
 5. **Report.**
 
@@ -70,11 +70,11 @@ The script gathers facts (popularity, licence, upkeep, known vulnerabilities) an
    Show the user the whole table, then your pick in one or two sentences and the trade-off that could change it. Ask which rows to install, or none, and end your turn. Done when the user has seen the table and the question.
 
 6. **Install and record.** For the chosen rows only:
-   1. Skills, plugins, MCP servers, images and cloned repositories run with your or the user's permissions. Read `references/installing.md` first.
+   1. Skills, plugins, MCP servers, images and cloned repositories run with your or the user's permissions. Read `references/installing.md` first, or already in step 4 when it helps to compare them.
    2. Run `node <skill>/scripts/scout.mjs decide --run <id> --install 1,3 --note "why"`, or `--none`. It records the choice and prints the install commands. The run id is also in `stack-scout.md`.
-   3. Check the install section of the README for companions it needs, such as an engine or a driver. Run the install commands with the project's own tool (pnpm or yarn instead of npm when its lock file says so).
+   3. Compare each command with the install section of the README: it may need an extra (`saq[redis]`), an engine or a driver. Then run it.
 
-   Done when the install succeeded or its error is reported, and the decision is in `stack-scout.md`.
+   Done when the install succeeded, or the user knows why it did not and which command to run, and the decision is in `stack-scout.md`. If the same message asks for something else that is missing, start again at step 3 for it.
 
 ## Output format
 
@@ -84,6 +84,8 @@ The script gathers facts (popularity, licence, upkeep, known vulnerabilities) an
 My pick: <name>, because <reason from this project>. <The trade-off.>
 Which should I install? Give the row numbers, or say none.
 ```
+
+When the user only wanted to see options, end with the pick and leave the question out. Correct in one line below the table anything you found to be different, such as a licence shown as unknown.
 
 Add one line when a source failed, naming it, so the user knows the search was not complete.
 

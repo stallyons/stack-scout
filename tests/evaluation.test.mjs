@@ -68,3 +68,37 @@ test('copyleft can be limited to kinds that leave your own code alone', async (t
   assert.match(text, /Left out: .*a\/gpl \(strong copyleft licence\)/);
   assert.match(text, /a\/agpl \(strong copyleft licence\)/);
 });
+
+for (const [lock, files, command] of [
+  ['pnpm-lock.yaml', { 'package.json': {} }, 'pnpm add left'], ['yarn.lock', { 'package.json': {} }, 'yarn add left'], ['bun.lock', { 'package.json': {} }, 'bun add left'], ['package-lock.json', { 'package.json': {} }, 'npm install left'],
+]) {
+  test(`with ${lock} the install command is "${command}"`, async (t) => {
+    const w = setup(t, { 'registry.npmjs.org/-/v1/search': npm({ name: 'left', weekly: 9 }) }, { ...files, [lock]: 'x' });
+    const s = await w.scout('search', '--need', 'x', '--query', 'left');
+    assert.ok((await w.scout('report', '--run', s.run, '--fit', '1=5 A')).text.includes(`1. ${command}\n`));
+    assert.ok((await w.scout('decide', '--run', s.run, '--install', '1')).text.includes(command));
+  });
+}
+
+test('Python projects get the command of uv or Poetry when they use it', async (t) => {
+  const responses = { 'sql-clickhouse.clickhouse.com/': { data: [{ package: 'saq', summary: 'Queue', downloads_30d: '300000' }], statistics: { rows_read: 5 } } };
+  for (const [lock, command] of [['uv.lock', 'uv add saq'], ['poetry.lock', 'poetry add saq'], ['other.txt', 'pip install saq']]) {
+    const w = setup(t, responses, { 'pyproject.toml': '', [lock]: '' });
+    const s = await w.scout('search', '--need', 'x', '--query', 'saq');
+    assert.ok((await w.scout('report', '--run', s.run, '--fit', '1=5 A')).text.includes(`1. ${command}\n`), command);
+  }
+});
+
+test('MCP servers start with the version that was looked at', async (t) => {
+  const w = setup(t, { 'registry.modelcontextprotocol.io/v0/servers': { servers: [{ server: { name: 'io.x/pg', description: 'Postgres', version: '1.2.3', packages: [{ registryType: 'npm', identifier: '@x/pg', version: '1.2.3' }] }, _meta: { 'io.modelcontextprotocol.registry/official': { status: 'active', updatedAt: '2026-11-01T00:00:00Z' } } }] } }, {});
+  const s = await w.scout('search', '--need', 'x', '--query', 'postgres', '--kinds', 'mcp');
+  assert.match((await w.scout('report', '--run', s.run, '--fit', '1=5 A')).text, /npx -y @x\/pg@1\.2\.3/);
+});
+
+test('a long Python phrase does not need every word to match, a short one does', async (t) => {
+  const w = setup(t, { 'sql-clickhouse.clickhouse.com/': { data: [], statistics: { rows_read: 5 } } }, { 'pyproject.toml': '' });
+  await w.scout('search', '--need', 'x', '--query', 'async task queue redis', '--query', 'pdf invoice', '--query', 'arq');
+  const asked = w.requests.filter((r) => r.url.includes('clickhouse')).map((r) => new URL(r.url).searchParams);
+  assert.deepEqual(asked.map((p) => p.get('param_least')), ['2', '2', '1']);
+  assert.deepEqual(asked.map((p) => p.get('param_exact')), ['async-task-queue-redis', 'pdf-invoice', 'arq']);
+});
