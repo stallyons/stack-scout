@@ -31,5 +31,5 @@ function manifests(root, dir = root, depth = 0) {
 
 export function profile(dir) {
   const found = manifests(dir);
-  return { manifests: found, ecosystems: [...new Set(found.map((f) => f.ecosystem))] };
+  return { manifests: found, ecosystems: [...new Set(found.map((f) => f.ecosystem))], uses: [...new Set(found.flatMap((f) => Object.keys(f.uses)))] };
 }

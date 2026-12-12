@@ -83,7 +83,7 @@ test('--kinds plugin searches the Claude plugin directory by words', async (t) =
       { name: 'stripe', description: 'Payments and billing', source: './external_plugins/stripe' }] } },
     args: ['--query', 'payment', '--kinds', 'plugin'],
   });
-  assert.match(text, /plugin stripe \| unknown .*\| Claude plugin directory/);
+  assert.match(text, /plugin stripe .*\| Claude plugin directory/);
   assert.doesNotMatch(text, /figma/);
 });
 

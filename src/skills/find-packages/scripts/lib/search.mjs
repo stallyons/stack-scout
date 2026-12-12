@@ -2,18 +2,21 @@
 import { http } from './http.mjs';
 import { clean } from './text.mjs';
 import { popularity } from './score.mjs';
+import { addEvidence } from './evidence.mjs';
 import { reasonToDrop } from './filters.mjs';
 
 export async function search(env, { queries, sources, filters, limit }) {
   const web = http(env);
   const answers = await Promise.all(sources.map((s) => ask(web, s, queries)));
   const dropped = [];
-  const perSource = answers.map(({ found }) => unique(found).filter((c) => {
+  const keep = (c) => {
     const reason = reasonToDrop(c, filters, env.now());
     if (reason) dropped.push({ name: c.name, reason });
     return !reason;
-  }));
-  return { asked: answers.map(({ found, ...a }) => ({ ...a, found: found.length })), dropped, candidates: takeTurns(perSource, limit) };
+  };
+  const first = takeTurns(answers.map(({ found }) => unique(found).filter(keep)), limit);
+  const { candidates, problems } = await addEvidence(web, first);
+  return { asked: answers.map(({ found, ...a }) => ({ ...a, found: found.length })), dropped, problems, candidates: candidates.filter(keep) };
 }
 
 async function ask(web, source, queries) {

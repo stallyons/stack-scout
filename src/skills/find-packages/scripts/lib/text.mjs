@@ -32,3 +32,6 @@ export function matches(text, query) {
     return have.some((h) => h.startsWith(stem));
   });
 }
+
+/** "^9|^10" -> "^9 or ^10". Keeps < and >, which `clean` removes, and nothing that is not part of a version rule. */
+export const versionRule = (v) => String(v ?? '').replace(/\s*\|\|?\s*/g, ' or ').replace(/[^\w.^~<>=*+, -]/g, '').slice(0, 60).trim();

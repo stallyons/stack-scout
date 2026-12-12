@@ -22,7 +22,7 @@ export const claudePlugins = {
     const { plugins } = await http.json(`https://raw.githubusercontent.com/anthropics/${DIRECTORY}/HEAD/.claude-plugin/marketplace.json`, { cache: true });
     return plugins.filter((p) => matches(`${p.name} ${p.description} ${p.category}`, query)).map((p) => ({
       name: p.name, url: p.homepage || `https://github.com/anthropics/${DIRECTORY}`, repo: typeof p.source === 'string' ? `https://github.com/anthropics/${DIRECTORY}` : p.source?.url,
-      description: p.description, publisher: p.author?.name, listedBy: DIRECTORY, install: `claude plugin install ${p.name}@${DIRECTORY}`,
+      description: p.description, publisher: p.author?.name, listedBy: [DIRECTORY], install: `claude plugin install ${p.name}@${DIRECTORY}`,
     }));
   },
 };

@@ -37,14 +37,14 @@ function list(value, allowed, option) {
   return items;
 }
 
-function judged(run, fits = []) {
+function judged(run, fits = [], filters, now) {
   if (!fits.length) throw new Error('Give at least one --fit "<number>=<0 to 5> <reason>"');
   return fits.map((f) => {
     const [, id, fit, why] = /^\s*(\d+)\s*=\s*([0-5])\b[\s:,-]*(.*)$/s.exec(f) || [];
     if (!id) throw new Error(`--fit "${f}" is not readable. Write "<number>=<0 to 5> <reason>", for example "3=5 Made for Laravel"`);
     const c = run.candidates.find((x) => x.id === Number(id));
     if (!c) throw new Error(`--fit "${f}": there is no candidate ${id} in this search`);
-    return { c, fit: Number(fit), why, score: score(c, Number(fit)) };
+    return { c, fit: Number(fit), why, score: score(c, Number(fit), filters, now) };
   });
 }
 
@@ -52,17 +52,18 @@ const commands = {
   async search(env, opts) {
     if (!opts.need) throw new Error('Say what the project is missing: --need "<one sentence>"');
     if (!opts.query?.length) throw new Error('Give at least one short search phrase: --query "<two or three words>"');
-    const ecosystems = opts.ecosystems ? list(opts.ecosystems, ECOSYSTEMS, '--ecosystems') : profile(env.cwd).ecosystems;
+    const project = profile(env.cwd);
+    const ecosystems = opts.ecosystems ? list(opts.ecosystems, ECOSYSTEMS, '--ecosystems') : project.ecosystems;
     const kinds = list(opts.kinds, KINDS, '--kinds');
     if (kinds.includes('package') && !ecosystems.length) throw new Error(`No project files were found here, so say which packages to search: --ecosystems ${ECOSYSTEMS.join(',')}`);
     const scout = openScoutFile(env.cwd);
     const sources = SOURCES.filter((s) => scout.uses(s) && s.kinds.some((k) => kinds.includes(k)) && (!s.ecosystem || ecosystems.includes(s.ecosystem)));
     const limit = Number(opts.limit);
     if (!Number.isInteger(limit) || limit < 1 || limit > 60) throw new Error('--limit must be a whole number from 1 to 60');
-    const { asked, dropped, candidates } = await search(env, { queries: opts.query, sources, filters: scout.filters, limit });
-    const run = { id: newId(env, opts), need: opts.need, queries: opts.query, asked, dropped, candidates: candidates.map((c, i) => ({ ...c, id: i + 1 })) };
+    const { asked, dropped, problems, candidates } = await search(env, { queries: opts.query, sources, filters: scout.filters, limit });
+    const run = { id: newId(env, opts), need: opts.need, queries: opts.query, uses: project.uses, asked, dropped, problems, candidates: candidates.map((c, i) => ({ ...c, id: i + 1 })) };
     saveRun(env, run);
-    const failed = asked.filter((a) => !a.ok).map((a) => `${sourceById(a.id).name}: ${a.error}`);
+    const failed = [...asked.filter((a) => !a.ok).map((a) => `${sourceById(a.id).name}: ${a.error}`), ...problems];
     const earlier = scout.decisions().slice(0, 5);
     env.out([`Run: ${run.id}`, earlier.length && `Earlier decisions in ${FILE}:\n${earlier.join('\n')}`, failed.length && `Sources that failed:\n${failed.join('\n')}`, shortlist(run),
       dropped.length && `Left out: ${dropped.map((d) => `${d.name} (${d.reason})`).join(', ')}`].filter(Boolean).join('\n\n'));
@@ -71,7 +72,7 @@ const commands = {
   async report(env, opts) {
     const run = loadRun(env, opts.run);
     const scout = openScoutFile(env.cwd);
-    const rows = judged(run, opts.fit).filter((r) => r.fit >= scout.filters.minFit).sort((a, b) => b.score - a.score).slice(0, scout.filters.results);
+    const rows = judged(run, opts.fit, scout.filters, env.now()).filter((r) => r.fit >= scout.filters.minFit).sort((a, b) => b.score - a.score).slice(0, scout.filters.results);
     if (!rows.length) throw new Error('No candidate fits well enough to recommend. Search again with other --query phrases or --kinds, or tell the user nothing suitable was found.');
     saveRun(env, { ...run, rows: rows.map((r) => r.c.id) });
     const result = table(rows);

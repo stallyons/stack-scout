@@ -1,9 +1,22 @@
 // Package registries. Each source turns its own answer into candidates.
 const q = encodeURIComponent;
 
+/** Registries whose search leaves out licence, date or repository get them from deps.dev (data: CC BY 4.0). */
+const depsDev = (system) => async (http, { name, version }) => {
+  const v = await http.json(`https://api.deps.dev/v3/systems/${system}/packages/${q(name)}/versions/${q(version)}`);
+  return {
+    licence: (v.licenses || []).filter((l) => l !== 'non-standard').join(' AND '), updated: v.publishedAt, deprecated: v.isDeprecated,
+    repo: v.links?.find((l) => l.label === 'SOURCE_REPO')?.url,
+  };
+};
+
 export const packagist = {
   id: 'packagist', name: 'Packagist', site: 'https://packagist.org', kinds: ['package'], ecosystem: 'php',
-  signal: { unit: 'downloads', strong: 10e6 },
+  osv: 'Packagist', signal: { unit: 'downloads', strong: 10e6 },
+  async details(http, { name }) {
+    const [latest] = (await http.json(`https://repo.packagist.org/p2/${name}.json`)).packages[name];
+    return { version: latest.version, licence: [latest.license].flat().join(' OR '), updated: latest.time, requires: latest.require, deprecated: Boolean(latest.abandoned) };
+  },
   async search(http, query) {
     const { results } = await http.json(`https://packagist.org/search.json?q=${q(query)}&per_page=20`);
     return results.map((r) => ({
@@ -15,7 +28,11 @@ export const packagist = {
 
 export const npm = {
   id: 'npm', name: 'npm', site: 'https://www.npmjs.com', kinds: ['package'], ecosystem: 'node',
-  signal: { unit: 'downloads a week', strong: 1e6 },
+  osv: 'npm', signal: { unit: 'downloads a week', strong: 1e6 },
+  async details(http, { name }) {
+    const p = await http.json(`https://registry.npmjs.org/${name}/latest`);
+    return { requires: { ...p.engines, ...p.peerDependencies }, deprecated: Boolean(p.deprecated) };
+  },
   async search(http, query) {
     const { objects } = await http.json(`https://registry.npmjs.org/-/v1/search?text=${q(query)}&size=20`);
     return objects.map(({ package: p, downloads }) => ({
@@ -27,7 +44,7 @@ export const npm = {
 
 export const nuget = {
   id: 'nuget', name: 'NuGet', site: 'https://www.nuget.org', kinds: ['package'], ecosystem: 'dotnet',
-  signal: { unit: 'downloads', strong: 50e6 },
+  osv: 'NuGet', signal: { unit: 'downloads', strong: 50e6 }, details: depsDev('nuget'),
   async search(http, query) {
     const { data } = await http.json(`https://azuresearch-usnc.nuget.org/query?q=${q(query)}&take=20`);
     return data.map((p) => ({
@@ -39,7 +56,7 @@ export const nuget = {
 
 export const rubygems = {
   id: 'rubygems', name: 'RubyGems', site: 'https://rubygems.org', kinds: ['package'], ecosystem: 'ruby',
-  signal: { unit: 'downloads', strong: 50e6 },
+  osv: 'RubyGems', signal: { unit: 'downloads', strong: 50e6 }, details: depsDev('rubygems'),
   async search(http, query) {
     const gems = await http.json(`https://rubygems.org/api/v1/search.json?query=${q(query)}`);
     return gems.map((g) => ({
@@ -51,7 +68,7 @@ export const rubygems = {
 
 export const go = {
   id: 'go', name: 'pkg.go.dev', site: 'https://pkg.go.dev', kinds: ['package'], ecosystem: 'go',
-  signal: { unit: 'importers', strong: 5000 },
+  osv: 'Go', signal: { unit: 'importers', strong: 5000 }, details: depsDev('go'),
   // There is no JSON search, so this reads the search page. Importers are packages that use the module.
   async search(http, query) {
     const html = await http.text(`https://pkg.go.dev/search?m=package&q=${q(query)}`);

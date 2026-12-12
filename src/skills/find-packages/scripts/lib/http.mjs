@@ -12,7 +12,7 @@ export function http(env) {
     } catch (e) {
       throw new Error(e?.name === 'TimeoutError' ? `no answer in ${TIMEOUT_MS / 1000} seconds` : `could not connect (${e?.cause?.code || e?.message || e})`);
     }
-    if (!res.ok) throw new Error(`answered ${res.status}`);
+    if (!res.ok) throw Object.assign(new Error(`answered ${res.status}`), { status: res.status });
     return res;
   }
   return {
