@@ -1,8 +1,9 @@
 {
   "name": "stack-scout",
   "owner": {
-    "name": "Stallyons Technologies",
-    "url": "https://github.com/stallyons"
+    "name": "STALLYONS TECHNOLOGIES",
+    "email": "hello@stallyons.com",
+    "url": "https://www.stallyons.com"
   },
   "description": "Finds free, popular and reputable open-source packages, GitHub repos, agent skills, agent plugins, MCP servers and Docker images that fit the current project, ranks the 10 best in a comparison table, and asks which to install.",
   "plugins": [
@@ -12,7 +13,8 @@
       "version": "0.1.0",
       "source": "./",
       "author": {
-        "name": "Stallyons Technologies"
+        "name": "STALLYONS TECHNOLOGIES",
+        "email": "hello@stallyons.com"
       }
     }
   ]

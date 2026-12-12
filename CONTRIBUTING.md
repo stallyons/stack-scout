@@ -32,3 +32,10 @@ A source must be free, need no account, and allow automated requests in its robo
 2. Add `signal` with a unit and the value that counts as strong for this source, `repo` when the source knows it, and `ecosystem` when it serves one language.
 3. List it in `lib/sources/index.mjs` and in `references/sources.md`.
 4. Add a test with a recorded answer, then run `node tests/live/check-sources.mjs <id>`.
+
+## Maintainers
+
+- Faizan Afzal ([@thefaizan](https://github.com/thefaizan), faizan@stallyons.com), [STALLYONS TECHNOLOGIES](https://www.stallyons.com).
+- Time: about 3 to 4 hours a week. Issues get a first reply within 7 days, and pull requests a review within 14 days.
+
+Everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).

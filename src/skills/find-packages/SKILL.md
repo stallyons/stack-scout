@@ -4,7 +4,7 @@ description: "Finds free open-source packages, GitHub repos, Docker images, agen
 license: MIT
 compatibility: "Needs network access and Node.js 20 or later. Without Node.js the agent can query the sources directly."
 metadata:
-  author: "stallyons"
+  author: "STALLYONS TECHNOLOGIES"
   version: "0.1.0"
 ---
 
