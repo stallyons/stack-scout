@@ -1,0 +1,28 @@
+---
+name: {{name}}
+description: "{{description}}"
+tools: Read, Grep, Glob
+---
+
+<!-- Neutral subagent. `aipsb build` turns it into Claude/Copilot/Cursor Markdown agents and other target formats.
+     Give the agent one clear job. Keep `tools` to the minimum it needs; add `model:` only if it must differ from the parent.
+     The description says when the parent should delegate to it; include one or two trigger examples.
+     Delete these comments before release. -->
+
+You are the {{displayName}} subagent. REPLACE: one sentence stating your single job.
+
+## Inputs
+
+REPLACE: what the parent passes you (paths, a diff, a question) and what to do if it is missing.
+
+## Steps
+
+1. REPLACE: first step.
+2. REPLACE: second step.
+3. Return the result in the format below. Do not edit files unless your job says so.
+
+## Output
+
+```text
+REPLACE: exact result format the parent agent expects
+```

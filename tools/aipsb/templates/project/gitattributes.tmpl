@@ -1,0 +1,11 @@
+# Hook scripts are parsed by bash (and run-hook.cmd also by cmd.exe): keep LF line endings on every OS.
+hooks/session-start text eol=lf
+hooks/run-hook.cmd text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.ts text eol=lf
+*.py text eol=lf
+*.png binary

@@ -1,0 +1,17 @@
+[
+  {
+    "prompt": "REPLACE: a realistic task that failed or went poorly without find-packages (baseline gap 1)",
+    "expected": "REPLACE: observable result that proves the skill worked (file exists, section present, command run)",
+    "files": []
+  },
+  {
+    "prompt": "REPLACE: baseline gap 2",
+    "expected": "REPLACE: expected result",
+    "files": []
+  },
+  {
+    "prompt": "REPLACE: an edge case or a request with a missing input",
+    "expected": "REPLACE: expected behaviour (for example, asks one blocking question)",
+    "files": []
+  }
+]

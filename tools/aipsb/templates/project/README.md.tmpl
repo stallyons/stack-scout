@@ -1,0 +1,59 @@
+# {{displayName}}
+
+{{description}}
+
+<!-- REPLACE: one paragraph. What this package does, who it is for, and what it never does
+     (for example "never pushes to git" or "reads files only"). Delete this comment. -->
+
+## Install
+
+{{installSection}}
+
+## Usage
+
+Ask your agent in plain language. Requests like these load the skills:
+
+<!-- REPLACE: 3 to 5 real prompts taken from the should_trigger: true entries in src/skills/*/evals/triggers.json. -->
+- "REPLACE: example request"
+- "REPLACE: example request"
+
+## Configuration and secrets
+
+<!-- REPLACE: list every setting and where it is read from. Secrets never go in files:
+     Claude Code uses userConfig with "sensitive": true; Gemini CLI uses settings with "sensitive": true.
+     Write "None." if there are none. -->
+None.
+
+## Permissions and network access
+
+<!-- REPLACE: tools pre-approved through allowed-tools, hooks that run and when, hosts contacted.
+     Write "No network access. No hooks." if that is true. -->
+No network access. No hooks.
+
+## Compatibility
+
+{{targetsList}}
+
+## Development
+
+This project was generated with [aipsb](https://github.com/stallyons/ai-plugin-skill-builder). Edit files under `src/` only; everything else is generated.
+
+```bash
+npm run build      # emit every target's files from src/
+npm run validate   # strict checks: spec, manifests, budgets, secrets
+npm run release -- patch   # bump every manifest and CHANGELOG (no git operations)
+```
+
+## Version and changelog
+
+Current version: {{version}}. See [CHANGELOG.md](CHANGELOG.md).
+
+## Security
+
+See [SECURITY.md](SECURITY.md) to report a vulnerability.
+
+## Licence
+
+{{license}}. Copyright (c) {{year}} {{authorName}}. See [LICENSE](LICENSE).{{#if homepage}}
+
+Homepage: {{homepage}}{{/if}}

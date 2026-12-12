@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Hand-written by aipsb: version-1 hooks files used by Copilot (https://docs.github.com/en/copilot/reference/hooks-reference) and Cursor (https://docs.grok.com/build/agents-window/hooks).",
+  "title": "Version 1 hooks file",
+  "type": "object",
+  "properties": {
+    "version": { "const": 1 },
+    "hooks": { "type": "object", "additionalProperties": { "type": "array" } }
+  },
+  "required": ["version", "hooks"],
+  "additionalProperties": false
+}

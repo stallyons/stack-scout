@@ -1,0 +1,19 @@
+# Dependencies and logs
+node_modules/
+npm-debug.log*
+*.log
+
+# Local secrets (never commit them; use userConfig or settings with "sensitive": true)
+.env
+.env.*
+
+# Eval runs (local; keep a summary in the pull request or CHANGELOG instead)
+evals/results/
+**/evals/results/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

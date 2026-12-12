@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "name": "stack-scout",
+  "displayName": "Stack Scout",
+  "version": "0.1.0",
+  "description": "Finds free, popular and reputable open-source packages, GitHub repos, agent skills, agent plugins, MCP servers and Docker images that fit the current project, ranks the 10 best in a comparison table, and asks which to install.",
+  "compat": {
+    "source": "native",
+    "manifestDir": ".muse-plugin"
+  },
+  "capabilities": {
+    "skills": [
+      {
+        "id": "find-packages",
+        "path": "skills/find-packages/SKILL.md"
+      }
+    ],
+    "commands": [],
+    "hooks": [],
+    "mcpServers": [],
+    "reminders": []
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Hand-written by aipsb for Claude-style MCP files (.mcp.json; also Cursor). Source: https://code.claude.com/docs/en/plugins-reference.",
+  "title": "Claude-style MCP config",
+  "type": "object",
+  "properties": {
+    "mcpServers": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": { "const": "stdio" },
+              "command": { "type": "string", "minLength": 1 },
+              "args": { "type": "array", "items": { "type": "string" } },
+              "env": { "type": "object", "additionalProperties": { "type": "string" } },
+              "cwd": { "type": "string" }
+            },
+            "required": ["command"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": { "enum": ["http", "sse"] },
+              "url": { "type": "string", "pattern": "^https?://" },
+              "headers": { "type": "object", "additionalProperties": { "type": "string" } }
+            },
+            "required": ["type", "url"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": ["mcpServers"],
+  "additionalProperties": false
+}

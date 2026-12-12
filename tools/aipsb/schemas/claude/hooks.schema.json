@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Hand-written by aipsb: the outer shape of hooks/hooks.json ({\"hooks\": {Event: [{matcher?, hooks: [...]}]}}). Source: https://code.claude.com/docs/en/hooks.",
+  "title": "Claude-style hooks file",
+  "type": "object",
+  "properties": {
+    "description": { "type": "string" },
+    "hooks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": { "matcher": { "type": "string" }, "hooks": { "type": "array", "items": { "type": "object", "required": ["type"] } } },
+          "required": ["hooks"]
+        }
+      }
+    }
+  },
+  "required": ["hooks"],
+  "additionalProperties": false
+}

@@ -1,0 +1,56 @@
+---
+name: {{skillName}}
+description: Use when starting any conversation or task in a project where the {{displayName}} plugin is installed. Sets the rule to check this plugin's skills before any response or action, including clarifying questions.
+---
+
+<SUBAGENT-STOP>
+If you were dispatched as a subagent for one specific task, ignore this skill and do that task.
+</SUBAGENT-STOP>
+
+# Using {{displayName}}
+
+<!-- REPLACE: one sentence on what this plugin's skills do together, e.g. "These skills take a change from idea to merged code: design, plan, test-first implementation, review." Delete this comment. -->
+REPLACE: what the plugin's skills do together.
+
+## The rule
+
+Before you respond or act, including before a clarifying question or a look at the code, check whether one of this plugin's skills fits the request. If one might fit, load it with your agent's skill tool and follow it. If it turns out not to fit, you can drop it.
+
+Announce it in one line ("Using <skill> to <purpose>"). If the skill has a checklist, track each item with your agent's task list.
+
+## Skill map
+
+<!-- REPLACE: one row per skill in this plugin. Keep the "when" column to the trigger, not the procedure. Delete this comment. -->
+
+| When the request is about | Load first |
+|---|---|
+| REPLACE: building something new, a feature or a change | `REPLACE: skill-name` |
+| REPLACE: a bug, failing test or unexpected behaviour | `REPLACE: skill-name` |
+
+When several skills fit, load the process skill first (it decides the approach), then the skills that carry it out.
+
+## Signs you are skipping a skill
+
+| Thought | What to do |
+|---|---|
+| "This is a simple question" | Questions are tasks. Check the map. |
+| "I need more context first" | The skill says how to gather context. Load it first. |
+| "I remember what the skill says" | Skills change. Load the current version. |
+| "The skill is overkill here" | Small tasks grow. Use it. |
+
+## Agent-specific tools
+
+Skills name actions ("dispatch a subagent", "track a task", "load a skill"), not tool names. If your agent is listed, read its file for the real tool names:
+
+- Codex: `references/codex-tools.md`
+- Gemini CLI: `references/gemini-tools.md`
+- Antigravity: `references/antigravity-tools.md`
+- Hermes Agent: `references/hermes-tools.md`
+- Pi: `references/pi-tools.md`
+- OpenCode: `references/opencode-tools.md`
+- Kimi Code: `references/kimi-tools.md`
+- Muse: `references/muse-tools.md`
+
+## Priority
+
+The user's instructions (direct requests, CLAUDE.md, AGENTS.md, GEMINI.md) come first, then these skills, then default behaviour. Skip a skill only when the user says so.

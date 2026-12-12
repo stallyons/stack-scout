@@ -1,0 +1,61 @@
+{
+  "name": "ai-plugin-skill-builder",
+  "version": "0.1.0",
+  "description": "Build, validate and release agent skills and plugins for Claude Code, Codex, Cursor, Copilot, Gemini CLI, Antigravity, OpenCode, Pi, Hermes, Kimi, Devin, Muse, Grok Build, Factory Droid, Qwen Code and any Agent Skills client, from one source.",
+  "license": "MIT",
+  "type": "module",
+  "main": ".opencode/plugins/ai-plugin-skill-builder.js",
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  },
+  "author": "Stallyons Technologies (https://github.com/stallyons)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stallyons/ai-plugin-skill-builder.git"
+  },
+  "homepage": "https://github.com/stallyons/ai-plugin-skill-builder",
+  "bin": {
+    "aipsb": "bin/aipsb.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "schemas/",
+    "templates/"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/frontmatter.test.mjs tests/render.test.mjs tests/schema.test.mjs tests/targets.test.mjs tests/validate.test.mjs tests/e2e.test.mjs tests/bootstrap.test.mjs",
+    "build": "node bin/aipsb.mjs build",
+    "build:local": "node bin/aipsb.mjs build --install-local",
+    "validate": "node bin/aipsb.mjs validate --strict",
+    "release": "node bin/aipsb.mjs release"
+  },
+  "keywords": [
+    "agent-skills",
+    "agent-plugins",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "gemini-cli",
+    "copilot",
+    "cursor",
+    "hermes",
+    "skill",
+    "plugin",
+    "scaffold",
+    "opencode",
+    "pi",
+    "kimi",
+    "devin",
+    "muse",
+    "grok-build",
+    "factory-droid",
+    "qwen-code",
+    "pi-package"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "stack-scout",
+  "displayName": "Stack Scout",
+  "description": "Finds free, popular and reputable open-source packages, GitHub repos, agent skills, agent plugins, MCP servers and Docker images that fit the current project, ranks the 10 best in a comparison table, and asks which to install.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Stallyons Technologies",
+    "url": "https://github.com/stallyons"
+  },
+  "logo": "./assets/icon.png",
+  "homepage": "https://github.com/stallyons/stack-scout",
+  "repository": "https://github.com/stallyons/stack-scout",
+  "license": "MIT",
+  "category": "Developer Tools"
+}

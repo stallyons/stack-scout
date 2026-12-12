@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Hand-written by aipsb from https://code.claude.com/docs/en/plugins-reference (checked 2026-12-11). Only name is required. Unknown top-level keys are stripped by Claude Code with a warning, so this schema rejects them.",
+  "title": "Claude Code plugin manifest (.claude-plugin/plugin.json)",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "not": { "pattern": "^(claude-|anthropic-|anthropics-|cc-plugin-)|^(claude|anthropic|anthropics|claude-code|claude-mods)$" } },
+    "displayName": { "type": "string" },
+    "version": { "type": "string" },
+    "description": { "type": "string" },
+    "author": {
+      "type": "object",
+      "properties": { "name": { "type": "string" }, "email": { "type": "string" }, "url": { "type": "string" } },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "homepage": { "type": "string", "pattern": "^https?://" },
+    "repository": { "type": "string" },
+    "license": { "type": "string" },
+    "keywords": { "type": "array", "items": { "type": "string" } },
+    "metadata": { "type": "object" },
+    "icon": { "type": "string" },
+    "documentationUrl": { "type": "string" },
+    "supportUrl": { "type": "string" },
+    "privacyPolicyUrl": { "type": "string" },
+    "termsOfServiceUrl": { "type": "string" },
+    "defaultEnabled": { "type": "boolean" },
+    "engines": { "type": "object" },
+    "dependencies": { "type": "array" },
+    "network": { "type": "object" },
+    "userConfig": { "type": "object" },
+    "channels": { "type": "array" },
+    "skills": { "$ref": "#/$defs/paths" },
+    "commands": { "anyOf": [{ "$ref": "#/$defs/paths" }, { "type": "object" }] },
+    "agents": { "$ref": "#/$defs/paths" },
+    "hooks": { "anyOf": [{ "$ref": "#/$defs/paths" }, { "type": "object" }] },
+    "mcpServers": { "anyOf": [{ "$ref": "#/$defs/paths" }, { "type": "object" }] },
+    "lspServers": { "anyOf": [{ "$ref": "#/$defs/paths" }, { "type": "object" }] },
+    "outputStyles": { "$ref": "#/$defs/paths" },
+    "workflows": { "$ref": "#/$defs/paths" },
+    "experimental": { "type": "object" },
+    "types": { "type": "string" }
+  },
+  "required": ["name"],
+  "additionalProperties": false,
+  "$defs": {
+    "path": { "type": "string", "pattern": "^\\./", "not": { "pattern": "(^|/)\\.\\.(/|$)" } },
+    "paths": { "anyOf": [{ "$ref": "#/$defs/path" }, { "type": "array", "items": { "$ref": "#/$defs/path" } }] }
+  }
+}

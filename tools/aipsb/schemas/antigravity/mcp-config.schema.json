@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Hand-written by aipsb from https://antigravity.google/docs/cli/gcli-migration.md and build-plugins.md: remote servers use serverUrl.",
+  "title": "Antigravity mcp_config.json",
+  "type": "object",
+  "properties": {
+    "mcpServers": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          { "type": "object", "properties": { "command": { "type": "string", "minLength": 1 }, "args": { "type": "array", "items": { "type": "string" } }, "env": { "type": "object" } }, "required": ["command"], "additionalProperties": false },
+          { "type": "object", "properties": { "serverUrl": { "type": "string", "pattern": "^https?://" }, "headers": { "type": "object" } }, "required": ["serverUrl"], "additionalProperties": false }
+        ]
+      }
+    }
+  },
+  "required": ["mcpServers"],
+  "additionalProperties": false
+}

@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/stallyons/ai-plugin-skill-builder/schemas/aipsb.schema.json",
+  "title": "aipsb project config (aipsb.json)",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "plugin",
+        "skills"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1024
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "author": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "email": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "repository": {
+      "type": "string"
+    },
+    "homepage": {
+      "type": "string"
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "agent-skills",
+          "claude",
+          "codex",
+          "agent-plugins",
+          "antigravity",
+          "gemini",
+          "copilot",
+          "cursor",
+          "hermes",
+          "opencode",
+          "pi",
+          "kimi",
+          "devin",
+          "muse",
+          "grok",
+          "droid",
+          "qwen"
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "claude": {
+      "type": "object",
+      "properties": {
+        "versionStrategy": {
+          "enum": [
+            "semver",
+            "commit-sha"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "codex": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "antigravity": {
+      "type": "object",
+      "properties": {
+        "suggestedPrompts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "bootstrap": {
+      "type": "object",
+      "description": "A skill injected at the start of every session on agents that support it (session-start hooks, in-process plugins, context files).",
+      "properties": {
+        "skill": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        }
+      },
+      "required": [
+        "skill"
+      ],
+      "additionalProperties": false
+    },
+    "packageJson": {
+      "type": "boolean",
+      "description": "false keeps a hand-written package.json (default: generated)."
+    }
+  },
+  "required": [
+    "kind",
+    "name",
+    "version"
+  ],
+  "additionalProperties": false
+}

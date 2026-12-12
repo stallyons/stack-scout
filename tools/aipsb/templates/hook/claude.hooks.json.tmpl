@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "{{event}}": [
+      {
+{{#if matcher}}        "matcher": "{{matcher}}",
+{{/if}}        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/{{script}}.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
