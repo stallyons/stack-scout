@@ -18,7 +18,7 @@ export async function search(env, { queries, sources, filters, limit, kinds, eco
   const lists = merge(answers.map(({ found }) => unique(found))).map((l) => notTooMany(l.filter((c) => kinds.includes(c.kind))));
   const unmeasured = lists.map((l) => l.filter((c) => !Number.isFinite(c.popularity)));
   const starless = await addStars(web, takeTurns(unmeasured, 100));
-  const { candidates, problems } = await addEvidence(web, fill(lists.map((l) => l.filter(keep).sort(byPromise)), limit));
+  const { candidates, problems } = await addEvidence(web, fill(lists.map((l) => l.filter(keep).sort(byExpectation)), limit));
   return { asked: answers.map(({ found, ...a }) => ({ ...a, found: found.length })), dropped, problems: [...new Set([...starless, ...problems])], candidates: withoutTwins(candidates.filter(keep)) };
 }
 
@@ -32,16 +32,16 @@ async function ask(web, source, queries, context) {
 }
 
 /** Best first: what the source put on top, and what people use. */
-const promise = (c) => (sourceById(c.source).unranked ? use(c) : 0.5 * (1 - c.position) + 0.5 * use(c));
+const expectation = (c) => (sourceById(c.source).unranked ? usage(c) : 0.5 * (1 - c.position) + 0.5 * usage(c));
 /** Packages that others build on are used for themselves. Downloads alone also count parts that only come along with something else. */
-const use = (c) => (c.dependents === undefined ? popularity(c) : 0.2 * popularity(c) + 0.8 * Math.min(1, Math.log10(1 + c.dependents) / 3));
-const byPromise = (a, b) => promise(b) - promise(a) || a.name.localeCompare(b.name);
+const usage = (c) => (c.dependents === undefined ? popularity(c) : 0.2 * popularity(c) + 0.8 * Math.min(1, Math.log10(1 + c.dependents) / 3));
+const byExpectation = (a, b) => expectation(b) - expectation(a) || a.name.localeCompare(b.name);
 
 /** One entry per name, best first. */
 function unique(found) {
   const best = new Map();
   for (const c of found) if (!best.has(c.name) || best.get(c.name).position > c.position) best.set(c.name, c);
-  return [...best.values()].sort(byPromise);
+  return [...best.values()].sort(byExpectation);
 }
 
 const repoOf = (c) => githubName(c.repo)?.toLowerCase();
@@ -64,7 +64,7 @@ const MOST_PER_REPO = 2;
 /** Large repositories publish dozens of packages. The most used may stay. */
 function notTooMany(list) {
   const count = new Map();
-  const stays = new Set([...list].sort((a, b) => use(b) - use(a) || byPromise(a, b)).filter((c) => {
+  const stays = new Set([...list].sort((a, b) => usage(b) - usage(a) || byExpectation(a, b)).filter((c) => {
     const key = c.kind === 'package' && repoOf(c);
     if (!key) return true;
     count.set(key, (count.get(key) || 0) + 1);

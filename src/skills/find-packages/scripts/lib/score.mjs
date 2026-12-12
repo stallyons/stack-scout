@@ -1,10 +1,10 @@
 // Score = half fit, the rest evidence. See docs/adr/0002 and 0003.
 import { monthsSince } from './filters.mjs';
 import { sourceById } from './sources/index.mjs';
+import { STRONG_STARS } from './sources/code.mjs';
 
 const WEIGHT = { fit: 0.5, popularity: 0.2, reputation: 0.15, upkeep: 0.15 };
 const ISSUE_PENALTY = 10;
-const STRONG_STARS = 20000;
 const FRESH_MONTHS = 3;
 const UNKNOWN_UPKEEP = 0.3;
 

@@ -1,16 +1,21 @@
 // Whole projects: repositories and container images.
 const q = encodeURIComponent;
 
+export const STRONG_STARS = 20000;
+
+/** Search GitHub repositories; `rules` narrows the search with GitHub's own words, such as "topic:x". */
+export async function repositories(http, query, rules = '') {
+  const { items } = await http.json(`https://api.github.com/search/repositories?q=${q(`${query} ${rules}archived:false`)}&per_page=20`);
+  return items.map((r) => ({
+    name: r.full_name, url: r.html_url, repo: r.html_url, description: r.description, licence: r.license?.spdx_id, updated: r.pushed_at,
+    popularity: r.stargazers_count, stars: r.stargazers_count, archived: r.archived, publisher: r.owner?.login, install: `git clone ${r.html_url}.git`,
+  }));
+}
+
 export const github = {
   id: 'github', name: 'GitHub', site: 'https://github.com', kinds: ['repo'],
-  signal: { unit: 'stars', strong: 20000 },
-  async search(http, query) {
-    const { items } = await http.json(`https://api.github.com/search/repositories?q=${q(`${query} archived:false`)}&per_page=20`);
-    return items.map((r) => ({
-      name: r.full_name, url: r.html_url, repo: r.html_url, description: r.description, licence: r.license?.spdx_id, updated: r.pushed_at,
-      popularity: r.stargazers_count, stars: r.stargazers_count, archived: r.archived, publisher: r.owner?.login, install: `git clone ${r.html_url}.git`,
-    }));
-  },
+  signal: { unit: 'stars', strong: STRONG_STARS },
+  search: (http, query) => repositories(http, query),
 };
 
 export const docker = {
