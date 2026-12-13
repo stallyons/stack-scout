@@ -21,17 +21,179 @@ Everything is free: the sources need no account, and only candidates with an ope
 
 ## Example
 
-> We must email the customer a PDF invoice after payment. Find the best free package.
+> Our shop must read the posts and WooCommerce orders of our WordPress site, and let its users log in. Find the best free package.
 
-In a Laravel 12 shop, part of the answer looked like this on 2026-12-12:
+In a Laravel 12 shop, the top of the answer looked like this on 2026-12-13:
 
-| # | Name | Score | Fit | Popularity | Licence | Updated | Known issues | Why it fits |
-|---|---|---|---|---|---|---|---|---|
-| 1 | barryvdh/laravel-dompdf | 96 | 5/5 | 139M downloads | MIT, brings in dompdf/dompdf: LGPL-2.1 (copyleft) | 2026-07 | no known issues | Turns a Blade view into a PDF you can attach to a mail; nothing extra on the server |
-| 2 | spatie/laravel-pdf | 96 | 5/5 | 11M downloads | MIT | 2026-11 | no known issues | You choose the engine: Chrome for modern CSS, or DOMPDF |
-| 3 | spatie/browsershot | 70 | 3/5 | 50M downloads | MIT | 2026-12 | no known issues | Needs Chrome and Node on the server |
+| # | Name | Score | Fit | Popularity | Licence | Updated | Why it fits |
+|---|---|---|---|---|---|---|---|
+| 1 | [stallyons/pressbridge](https://packagist.org/packages/stallyons/pressbridge) | 82 | 5/5 | 5 downloads | MIT | 2026-12 | Posts, users, WooCommerce orders (HPOS too) and WordPress 6.8 passwords, on Laravel 9 to 13 |
+| 2 | [jgrossi/corcel](https://packagist.org/packages/jgrossi/corcel) | 60 | 3/5 | 2.1M downloads | MIT | 2025-03 | Same kind of models, but no WordPress 6.8 passwords or HPOS orders; last release March 2025 |
+| 3 | [amphibee/wordpress-eloquent-models](https://packagist.org/packages/amphibee/wordpress-eloquent-models) | 44 | 2/5 | 7.8K downloads | GPL-2.0 (copyleft) | 2026-10 | Posts and users only, no WooCommerce |
 
 The agent then names its pick and the trade-off, and waits for your choice.
+
+PressBridge comes from the makers of Stack Scout and is scored by the same rules as everything else. It leads on fit; its few downloads earn it almost no points.
+
+### More examples
+
+Real searches from 2026-12-13, the first three results of each. "Known issues" and stars are left out here to save space. Open one to see the table.
+
+<details>
+<summary><b>Node.js package</b>: "Validate the checkout form in the browser and on the server."</summary>
+
+In a Next.js 16 shop:
+
+| # | Name | Score | Fit | Popularity | Licence | Updated | Why it fits |
+|---|---|---|---|---|---|---|---|
+| 1 | [zod](https://www.npmjs.com/package/zod) | 100 | 5/5 | 481M downloads a week | MIT | 2026-12 | One schema checks the form in the browser and again in the Server Action; the largest community |
+| 2 | [valibot](https://www.npmjs.com/package/valibot) | 100 | 5/5 | 40M downloads a week | MIT | 2026-12 | The same idea in much less browser code |
+| 3 | [yup](https://www.npmjs.com/package/yup) | 86 | 4/5 | 18M downloads a week | MIT | 2026-12 | Works on both sides; weaker TypeScript types |
+
+</details>
+
+<details>
+<summary><b>Python package</b>: "Run background jobs with retries. We already have Redis."</summary>
+
+In an async FastAPI service:
+
+| # | Name | Score | Fit | Popularity | Licence | Updated | Why it fits |
+|---|---|---|---|---|---|---|---|
+| 1 | [taskiq](https://pypi.org/project/taskiq/) | 94 | 5/5 | 2.3M downloads a month | MIT | 2026-11 | Async, with ready integrations for FastAPI and Redis (add taskiq-redis) |
+| 2 | [streaq](https://pypi.org/project/streaq/) | 76 | 4/5 | 64K downloads a month | MIT, brings in crontab: LGPL-2.1 (copyleft) | 2026-11 | Async on Redis streams; young, small community |
+| 3 | [celery](https://pypi.org/project/celery/) | 69 | 3/5 | 56M downloads a month | BSD-3-Clause | 2026-12 | The standard choice, but its tasks are not async |
+
+</details>
+
+<details>
+<summary><b>Rust package</b>: "Parse command line arguments with subcommands."</summary>
+
+In a Rust command line tool:
+
+| # | Name | Score | Fit | Popularity | Licence | Updated | Why it fits |
+|---|---|---|---|---|---|---|---|
+| 1 | [clap](https://crates.io/crates/clap) | 100 | 5/5 | 333M downloads in 90 days | Apache-2.0 | 2026-12 | Subcommands, help and shell completion from one struct |
+| 2 | [bpaf](https://crates.io/crates/bpaf) | 95 | 5/5 | 3M downloads in 90 days | Apache-2.0 | 2026-11 | Subcommands with a derive or a combinator style; lighter |
+| 3 | [argh](https://crates.io/crates/argh) | 82 | 4/5 | 3.5M downloads in 90 days | BSD-3-Clause | 2026-05 | Subcommands and small binaries, with fewer features |
+
+</details>
+
+<details>
+<summary><b>Go package</b>: "Run our PostgreSQL migrations."</summary>
+
+In a Go API with pgx:
+
+| # | Name | Score | Fit | Popularity | Licence | Updated | Why it fits |
+|---|---|---|---|---|---|---|---|
+| 1 | [github.com/golang-migrate/migrate/v4](https://pkg.go.dev/github.com/golang-migrate/migrate/v4) | 100 | 5/5 | 5.2K importers | MIT | 2026-11 | SQL migrations as a command or a library, with a pgx driver |
+| 2 | [github.com/pressly/goose/v3](https://pkg.go.dev/github.com/pressly/goose/v3) | 98 | 5/5 | 1.7K importers | MIT | 2026-12 | SQL or Go migrations, can be embedded in the binary |
+| 3 | [github.com/jackc/tern/v2/migrate](https://pkg.go.dev/github.com/jackc/tern/v2/migrate) | 75 | 4/5 | 50 importers | MIT | 2026-12 | Made for PostgreSQL by the author of pgx; small community |
+
+</details>
+
+<details>
+<summary><b>.NET package</b>: "Run recurring background jobs."</summary>
+
+In an ASP.NET Core 10 app with PostgreSQL:
+
+| # | Name | Score | Fit | Popularity | Licence | Updated | Why it fits |
+|---|---|---|---|---|---|---|---|
+| 1 | [Quartz](https://www.nuget.org/packages/Quartz) | 100 | 5/5 | 203M downloads | Apache-2.0 | 2026-12 | Cron triggers and a PostgreSQL job store; hosting is built in since 4.0 |
+| 2 | [Hangfire.Core](https://www.nuget.org/packages/Hangfire.Core) | 86 | 4/5 | 460M downloads | licence unknown | 2026-12 | Has a dashboard; needs Hangfire.AspNetCore and Hangfire.PostgreSql |
+| 3 | [Coravel](https://www.nuget.org/packages/Coravel) | 64 | 3/5 | 9.9M downloads | MIT | 2025-07 | Very simple, but keeps its schedule in memory |
+
+</details>
+
+<details>
+<summary><b>Java package</b>: "Limit the number of requests per client."</summary>
+
+In a Spring Boot 4 API:
+
+| # | Name | Score | Fit | Popularity | Licence | Updated | Why it fits |
+|---|---|---|---|---|---|---|---|
+| 1 | [bucket4j-spring-boot-starter](https://central.sonatype.com/artifact/com.giffing.bucket4j.spring.boot.starter/bucket4j-spring-boot-starter) | 91 | 5/5 | 373 stars | Apache-2.0 | 2026-10 | Limits per client through configuration; supports Spring Boot 4 |
+| 2 | [com.bucket4j:bucket4j](https://central.sonatype.com/artifact/com.bucket4j/bucket4j) | 82 | 4/5 | 2.8K stars | Apache-2.0 | 2026-11 | The library behind it; you write the filter yourself |
+| 3 | [io.github.resilience4j:resilience4j-all](https://central.sonatype.com/artifact/io.github.resilience4j/resilience4j-all) | 70 | 3/5 | 11K stars | Apache-2.0 | 2026-12 | Limits calls in total; per client needs your own code |
+
+</details>
+
+<details>
+<summary><b>Ruby gem</b>: "Paginate long lists."</summary>
+
+In a Rails 8 app:
+
+| # | Name | Score | Fit | Popularity | Licence | Updated | Why it fits |
+|---|---|---|---|---|---|---|---|
+| 1 | [pagy](https://rubygems.org/gems/pagy) | 99 | 5/5 | 50M downloads | MIT | 2026-12 | Fast, works with Rails, with ready page links |
+| 2 | [geared_pagination](https://rubygems.org/gems/geared_pagination) | 79 | 4/5 | 1.1M downloads | MIT | 2026-12 | Grows the page size as people scroll; no page links |
+| 3 | [api-pagination](https://rubygems.org/gems/api-pagination) | 50 | 2/5 | 13M downloads | MIT | 2026-04 | Only adds pagination headers to an API |
+
+</details>
+
+<details>
+<summary><b>Docker image</b>: "We need S3-compatible storage for local development."</summary>
+
+In a Docker Compose setup:
+
+| # | Name | Score | Fit | Popularity | Licence | Updated | Why it fits |
+|---|---|---|---|---|---|---|---|
+| 1 | [chrislusf/seaweedfs](https://hub.docker.com/r/chrislusf/seaweedfs) | 92 | 5/5 | 55M pulls | licence unknown | 2026-12 | A full S3 server in one container, keeps data in a volume |
+| 2 | [adobe/s3mock](https://hub.docker.com/r/adobe/s3mock) | 82 | 4/5 | 36M pulls | licence unknown | 2026-09 | Made for tests: one command, but only part of the S3 API |
+| 3 | [dxflrs/garage](https://hub.docker.com/r/dxflrs/garage) | 76 | 4/5 | 16M pulls | licence unknown | 2026-12 | Light, but needs a config file and a cluster layout first |
+
+</details>
+
+<details>
+<summary><b>MCP server</b>: "Let the agent drive a real browser to test our shop."</summary>
+
+In a Next.js 16 shop:
+
+| # | Name | Score | Fit | Popularity | Licence | Updated | Why it fits |
+|---|---|---|---|---|---|---|---|
+| 1 | [io.github.microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) | 100 | 5/5 | 41K stars | Apache-2.0 | 2026-12 | Drives Chrome, Firefox and WebKit; made by the Playwright team |
+| 2 | [browsermcp/mcp](https://github.com/browsermcp/mcp) | 84 | 4/5 | 7.5K stars | Apache-2.0 | 2026-11 | Uses your own Chrome and its logins; needs an extension |
+| 3 | [lightpanda-io/browser](https://github.com/lightpanda-io/browser) | 71 | 3/5 | 43K stars | AGPL-3.0 (copyleft) | 2026-12 | Very light, but does not draw pages, so no visual checks |
+
+</details>
+
+<details>
+<summary><b>Agent skill</b>: "Make the agent write tests first."</summary>
+
+In any project:
+
+| # | Name | Score | Fit | Popularity | Licence | Updated | Why it fits |
+|---|---|---|---|---|---|---|---|
+| 1 | [mattpocock/skills@tdd](https://skills.sh/mattpocock/skills/tdd) | 98 | 5/5 | 1.4M installs | MIT | 2026-12 | Short red and green loop, with advice on where tests belong |
+| 2 | [obra/superpowers@test-driven-development](https://skills.sh/obra/superpowers/test-driven-development) | 98 | 5/5 | 313K installs | MIT | 2026-12 | Stricter: no code before a failing test |
+| 3 | [addyosmani/agent-skills@test-driven-development](https://skills.sh/addyosmani/agent-skills/test-driven-development) | 97 | 5/5 | 89K installs | MIT | 2026-12 | The same loop, part of a larger engineering set |
+
+</details>
+
+<details>
+<summary><b>Agent plugin</b>: "Review our pull requests."</summary>
+
+In any project that uses Claude Code:
+
+| # | Name | Score | Fit | Popularity | Licence | Updated | Why it fits |
+|---|---|---|---|---|---|---|---|
+| 1 | [code-review](https://github.com/anthropics/claude-plugins-public/tree/main/plugins/code-review) | 89 | 5/5 | 483K installs | licence unknown | unknown | Several reviewers, with a confidence score that filters false alarms |
+| 2 | [pr-review-toolkit](https://github.com/anthropics/claude-plugins-public/tree/main/plugins/pr-review-toolkit) | 88 | 5/5 | 125K installs | licence unknown | unknown | One agent each for tests, errors, types and comments |
+| 3 | [coderabbit](https://github.com/coderabbitai/skills) | 58 | 3/5 | 35K installs | licence unknown | unknown | Strong checks, but needs a CodeRabbit account |
+
+</details>
+
+<details>
+<summary><b>GitHub repository</b>: "Replace Google Analytics with something we host ourselves."</summary>
+
+In a server that runs PostgreSQL:
+
+| # | Name | Score | Fit | Popularity | Licence | Updated | Why it fits |
+|---|---|---|---|---|---|---|---|
+| 1 | [umami-software/umami](https://github.com/umami-software/umami) | 100 | 5/5 | 41K stars | MIT | 2026-12 | Runs on the PostgreSQL you already have |
+| 2 | [plausible/analytics](https://github.com/plausible/analytics) | 71 | 3/5 | 30K stars | AGPL-3.0 (copyleft) | 2026-12 | Simple reports, but adds ClickHouse next to PostgreSQL |
+| 3 | [matomo-org/matomo](https://github.com/matomo-org/matomo) | 48 | 3/5 | unknown | GPL-3.0 (copyleft) | unknown | Closest to Google's depth, but needs MySQL or MariaDB |
+
+</details>
 
 ## Install
 
@@ -59,7 +221,7 @@ codex plugin add stack-scout@stack-scout
 
 Codex shows the model only the names of skills. If it does not start by itself, ask for it: "use find-packages".
 
-**Agent Plugins clients** (Codex, Copilot, Cursor, Devin Desktop, Kiro, Hermes): install this repository as a plugin with the client's own command; the package root holds `plugin.json` and `skills/`.
+**Agent Plugins clients** (Codex, Copilot, Grok Build, Devin Desktop, Kiro, Hermes): install this repository as a plugin with the client's own command; the package root holds `plugin.json` and `skills/`.
 
 **Google Antigravity:**
 
@@ -80,8 +242,7 @@ copilot plugin marketplace add stallyons/stack-scout
 copilot plugin install stack-scout@stack-scout
 ```
 
-**Cursor:** once the plugin is listed on cursor.com/marketplace, run `/add-plugin stack-scout` in Agent chat.
-To test locally, copy the repository to `~/.cursor/plugins/local/stack-scout` and run "Reload Window".
+**Grok Build desktop app (formerly Cursor):** Cursor became Grok Build on 2026-11-30 and still reads Cursor plugins. Stack Scout is not in its marketplace yet. Until then, copy this repository to `~/.cursor/plugins/local/stack-scout` and restart the app. In the terminal, use the Grok Build CLI command below.
 
 **Hermes Agent:**
 
@@ -217,7 +378,7 @@ Tested on 2026-12-12 and 2026-12-13 in Docker with the real command line of each
 | Factory Droid | 1.33.0 | yes | shortened | yes |
 | Qwen Code | 0.29.10 | yes | yes | yes |
 | `npx skills` (any Agent Skills client) | 1.10.1 | yes | not applicable | not applicable |
-| Cursor CLI | 2026.12.10-bbb5732 | not tested: needs an account | | |
+| Grok Build desktop app (formerly Cursor) | - | not tested: a desktop app; the Grok Build CLI above passes | | |
 | Devin CLI | 3000.17.16 | not tested: needs an account | | |
 
 A fake model always loads the skill, so this shows that the plugin arrives and works, not that a real model picks it at the right moment. Where the model sees only the name, or a shortened description, ask for "find-packages" if it does not start by itself.
@@ -240,7 +401,7 @@ Built with the [AI Plugin & Skill Builder](https://github.com/stallyons/ai-plugi
 
 ## Version and changelog
 
-Current version: 1.0.0. See [CHANGELOG.md](CHANGELOG.md).
+Current version: 1.0.1. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Getting help
 
