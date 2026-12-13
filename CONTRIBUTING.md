@@ -12,7 +12,7 @@ Bug reports, corrections to a source and new sources are welcome.
 | `tests/` | Tests. They drive the command line with recorded answers and never touch the network |
 | `tests/lab/` | Docker lab: real agents, a fake model, no accounts. `node tests/lab/run.mjs claude codex` |
 | `docs/adr/`, `GLOSSARY.md` | Decisions and the words we use |
-| `skills/`, `.claude-plugin/` and the other manifests | Generated from `src/` by `npm run build`. Do not edit |
+| `skills/`, `.claude-plugin/` and the other manifests | Generated from `src/` by `npm run generate`. Do not edit |
 
 ## Branches
 
@@ -22,7 +22,7 @@ Bug reports, corrections to a source and new sources are welcome.
 
 1. Write a test in `tests/` that shows the behaviour you want, and see it fail. Tests go through `run(argv, env)`, the same way an agent uses the script.
 2. Make it pass.
-3. Run `node tests/run.mjs`, `npm run build` and `npm run validate`.
+3. Run `node tests/run.mjs`, `npm run generate` and `npm run validate`.
 4. Add a line under `## [Unreleased]` in `CHANGELOG.md`.
 
 ## Adding a source

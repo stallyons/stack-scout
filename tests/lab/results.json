@@ -14,9 +14,36 @@
     "date": "2026-12-12"
   },
   {
+    "id": "claude",
+    "name": "Claude Code",
+    "source": "github",
+    "version": "2.1.346",
+    "validates": true,
+    "installs": true,
+    "listed": true,
+    "description": "whole",
+    "body": true,
+    "loadedBy": "Skill",
+    "script": true,
+    "date": "2026-12-12"
+  },
+  {
     "id": "codex",
     "name": "OpenAI Codex",
     "source": "local",
+    "version": "0.177.3",
+    "installs": true,
+    "listed": true,
+    "description": "no",
+    "body": true,
+    "loadedBy": "exec_command",
+    "script": true,
+    "date": "2026-12-12"
+  },
+  {
+    "id": "codex",
+    "name": "OpenAI Codex",
+    "source": "github",
     "version": "0.177.3",
     "installs": true,
     "listed": true,
@@ -41,9 +68,36 @@
     "date": "2026-12-12"
   },
   {
+    "id": "gemini",
+    "name": "Gemini CLI",
+    "source": "github",
+    "version": "0.73.0",
+    "validates": true,
+    "installs": true,
+    "listed": true,
+    "description": "whole",
+    "body": true,
+    "loadedBy": "activate_skill",
+    "script": true,
+    "date": "2026-12-12"
+  },
+  {
     "id": "copilot",
     "name": "GitHub Copilot CLI",
     "source": "local",
+    "version": "1.0.125",
+    "installs": true,
+    "listed": true,
+    "description": "whole",
+    "body": true,
+    "loadedBy": "skill",
+    "script": true,
+    "date": "2026-12-12"
+  },
+  {
+    "id": "copilot",
+    "name": "GitHub Copilot CLI",
+    "source": "github",
     "version": "1.0.125",
     "installs": true,
     "listed": true,
@@ -68,6 +122,20 @@
     "date": "2026-12-12"
   },
   {
+    "id": "antigravity",
+    "name": "Google Antigravity CLI",
+    "source": "github",
+    "version": "1.5.30",
+    "validates": true,
+    "installs": true,
+    "listed": true,
+    "description": "whole",
+    "body": true,
+    "loadedBy": "run_command",
+    "script": true,
+    "date": "2026-12-12"
+  },
+  {
     "id": "opencode",
     "name": "OpenCode V1",
     "source": "local",
@@ -78,6 +146,19 @@
     "body": true,
     "loadedBy": "skill",
     "script": true,
+    "date": "2026-12-12"
+  },
+  {
+    "id": "opencode",
+    "name": "OpenCode V1",
+    "source": "github",
+    "version": "1.19.6",
+    "installs": true,
+    "listed": false,
+    "description": "no",
+    "body": false,
+    "loadedBy": "skill",
+    "script": false,
     "date": "2026-12-12"
   },
   {
@@ -94,9 +175,35 @@
     "date": "2026-12-12"
   },
   {
+    "id": "opencode2",
+    "name": "OpenCode V2",
+    "source": "github",
+    "version": "2.5.1",
+    "installs": true,
+    "listed": true,
+    "description": "no",
+    "body": false,
+    "loadedBy": "skill",
+    "script": false,
+    "date": "2026-12-12"
+  },
+  {
     "id": "pi",
     "name": "Pi",
     "source": "local",
+    "version": "1.10.0",
+    "installs": true,
+    "listed": true,
+    "description": "whole",
+    "body": true,
+    "loadedBy": "bash",
+    "script": true,
+    "date": "2026-12-12"
+  },
+  {
+    "id": "pi",
+    "name": "Pi",
+    "source": "github",
     "version": "1.10.0",
     "installs": true,
     "listed": true,
@@ -134,9 +241,36 @@
     "date": "2026-12-12"
   },
   {
+    "id": "kimi",
+    "name": "Kimi Code",
+    "source": "github",
+    "version": "2.10.0",
+    "installs": true,
+    "listed": true,
+    "description": "start",
+    "body": true,
+    "loadedBy": "Skill",
+    "script": true,
+    "date": "2026-12-12"
+  },
+  {
     "id": "muse",
     "name": "Muse",
     "source": "local",
+    "version": "1.4.28",
+    "validates": true,
+    "installs": true,
+    "listed": true,
+    "description": "whole",
+    "body": true,
+    "loadedBy": "read_skill",
+    "script": true,
+    "date": "2026-12-12"
+  },
+  {
+    "id": "muse",
+    "name": "Muse",
+    "source": "github",
     "version": "1.4.28",
     "validates": true,
     "installs": true,
@@ -162,9 +296,36 @@
     "date": "2026-12-12"
   },
   {
+    "id": "grok",
+    "name": "Grok Build",
+    "source": "github",
+    "version": "2.0.15",
+    "validates": true,
+    "installs": true,
+    "listed": true,
+    "description": "whole",
+    "body": true,
+    "loadedBy": "Shell",
+    "script": true,
+    "date": "2026-12-12"
+  },
+  {
     "id": "droid",
     "name": "Factory Droid",
     "source": "local",
+    "version": "1.33.0",
+    "installs": true,
+    "listed": true,
+    "description": "start",
+    "body": true,
+    "loadedBy": "Skill",
+    "script": true,
+    "date": "2026-12-12"
+  },
+  {
+    "id": "droid",
+    "name": "Factory Droid",
+    "source": "github",
     "version": "1.33.0",
     "installs": true,
     "listed": true,
@@ -188,9 +349,31 @@
     "date": "2026-12-12"
   },
   {
+    "id": "qwen",
+    "name": "Qwen Code",
+    "source": "github",
+    "version": "0.29.10",
+    "installs": true,
+    "listed": true,
+    "description": "whole",
+    "body": true,
+    "loadedBy": "skill",
+    "script": true,
+    "date": "2026-12-12"
+  },
+  {
     "id": "skills",
     "name": "skills installer (npx skills)",
     "source": "local",
+    "version": "1.10.1",
+    "installs": true,
+    "listed": true,
+    "date": "2026-12-12"
+  },
+  {
+    "id": "skills",
+    "name": "skills installer (npx skills)",
+    "source": "github",
     "version": "1.10.1",
     "installs": true,
     "listed": true,
