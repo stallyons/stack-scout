@@ -35,7 +35,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "node tools/aipsb/bin/aipsb.mjs build",
+    "generate": "node tools/aipsb/bin/aipsb.mjs build",
     "validate": "node tools/aipsb/bin/aipsb.mjs validate --strict",
     "release": "node tools/aipsb/bin/aipsb.mjs release",
     "test": "node tools/aipsb/bin/aipsb.mjs build --check && node tools/aipsb/bin/aipsb.mjs validate --strict"

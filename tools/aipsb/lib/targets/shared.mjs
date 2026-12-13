@@ -236,8 +236,10 @@ export function packageJson(model) {
     p.pi.skills = ['./skills'];
   }
   p.engines = { node: '>=20' };
+  // Never name a script build, install, prepack or prepare: npm then runs a second install inside a git clone,
+  // which hangs in OpenCode (npm pacote lib/git.js #prepareDir).
   p.scripts = {
-    build: 'node tools/aipsb/bin/aipsb.mjs build',
+    generate: 'node tools/aipsb/bin/aipsb.mjs build',
     validate: 'node tools/aipsb/bin/aipsb.mjs validate --strict',
     release: 'node tools/aipsb/bin/aipsb.mjs release',
     test: 'node tools/aipsb/bin/aipsb.mjs build --check && node tools/aipsb/bin/aipsb.mjs validate --strict',

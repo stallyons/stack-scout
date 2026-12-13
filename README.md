@@ -232,7 +232,7 @@ Edit files under `src/`, `tests/` and `docs/`. The folder `skills/` and the mani
 node tests/run.mjs                   # tests, no network needed
 node tests/live/check-sources.mjs    # asks every source one real question
 node tests/lab/run.mjs claude        # installs the plugin in a real agent, in Docker
-npm run build                        # writes every agent's files from src/
+npm run generate                     # writes every agent's files from src/
 npm run validate                     # strict checks
 ```
 

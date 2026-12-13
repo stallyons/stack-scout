@@ -147,7 +147,7 @@ Describe what the command should do with the user's input: $ARGUMENTS
 ## Development
 
 \`\`\`bash
-npm run build      # regenerate every target from src/
+npm run generate      # regenerate every target from src/
 npm run validate   # strict checks
 npm run release -- patch
 \`\`\`
