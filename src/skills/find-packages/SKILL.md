@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Needs network access and Node.js 20 or later. Without Node.js the agent can query the sources directly."
 metadata:
   author: "STALLYONS TECHNOLOGIES"
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Find Packages
@@ -47,7 +47,7 @@ The script gathers facts (popularity, licence, upkeep, known vulnerabilities) an
 
    Send names of technologies and tasks only. The phrases go to public services, so leave out client names, product names and code.
 
-   If options you know are absent, look for them by name with `search --add <id> --query "<name>"`: the new candidates join the same run, so one table ranks them all. Done when a run lists candidates you would defend, or two runs with different phrases found nothing suitable.
+   If options you know are absent, look for them by name with `search --add <run id> --query "<name>"`, where the run id is the one the first search printed: the new candidates join the same run, so one table ranks them all. Done when a run lists candidates you would defend, or two runs with different phrases found nothing suitable.
 
 4. **Judge fit.** Give every candidate that could work a fit from 0 to 5, with a reason tied to this project. Aim for 10 or more, so that the ranking has something to choose from.
 
@@ -59,19 +59,19 @@ The script gathers facts (popularity, licence, upkeep, known vulnerabilities) an
    | 2 | Only helps with part of it |
    | 0 to 1 | Wrong job, wrong platform, or its version rules exclude this project |
 
-   Compare each `needs` rule with the versions from step 1. Open the project page when the description does not settle the fit, and for every candidate you might pick: look for "maintenance mode", a missing licence, and companions it cannot work without. Name a needed companion in the reason instead of giving it a row of its own. Judge only fit: popularity, licence and upkeep are already in the score. Done when each candidate you pass on was judged on what it does, not on its name.
+   Compare each `needs` rule with the versions from step 1. Open the project page when the description does not settle the fit, and for every candidate you might pick: look for "maintenance mode", a missing licence, and companions it cannot work without. Name a needed companion in the reason instead of giving it a row of its own. Write in a reason only what you read in the output or on the project page. Call something official only when its repository belongs to the project it is official for: `@fastify/x` in the `fastify` organization is, `fastify-x` by someone else is not. Judge only fit: popularity, licence and upkeep are already in the score. Done when each candidate you pass on was judged on what it does, not on its name.
 
 5. **Report.**
 
    ```bash
-   node <skill>/scripts/scout.mjs report --run <id> --fit "1=5 Streams uploads, runs on Node 22" --fit "4=3 Needs a separate service"
+   node <skill>/scripts/scout.mjs report --run <run id> --fit "1=5 Streams uploads, runs on Node 22" --fit "4=3 Needs a separate service"
    ```
 
    Reply in the format below and end your turn: the user chooses. The install commands it prints are for step 6. Done when the user has seen the whole table and your pick.
 
 6. **Install and record.** For the chosen rows only:
    1. Skills, plugins, MCP servers, images and cloned repositories run with your or the user's permissions. Read `references/installing.md` first, or already in step 4 when it helps to compare them.
-   2. Run `node <skill>/scripts/scout.mjs decide --run <id> --install 1,3 --note "why"`, or `--none`. It records the choice and prints the install commands. The run id is also in `stack-scout.md`.
+   2. Run `node <skill>/scripts/scout.mjs decide --run <run id> --install 1,3 --note "why"`, or `--none`. It records the choice and prints the install commands. The run id is also in `stack-scout.md`.
    3. Compare each command with the install section of the README: it may need an extra (`saq[redis]`), an engine or a driver, and an application may publish an image that suits the project better than `git clone`. Then run it.
 
    Done when the install succeeded, or the user knows why it did not and which command to run, and the decision is in `stack-scout.md`. If the same message asks for something else that is missing, start again at step 2 for it.
@@ -85,7 +85,7 @@ My pick: <name>, because <reason from this project>. <The trade-off.>
 Which should I install? Give the row numbers, or say none.
 ```
 
-When the user only wanted to see options, end with the pick and leave the question out. Correct in one line below the table anything you found to be different, such as a licence shown as unknown.
+When the user only wanted to see options, replace the question with: Nothing was installed. To add one later, say "install row <number>". Correct in one line below the table anything you found to be different, such as a licence shown as unknown.
 
 Add one line when a source failed, naming it, so the user knows the search was not complete.
 

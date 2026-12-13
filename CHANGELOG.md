@@ -5,9 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-13
 ### Changed
 
 - README: Devin CLI and the Grok Build desktop app (formerly Cursor) are tested, with an account and a real model.
+- When the user only wants to see options, the answer ends with how to install a row later.
+
+### Fixed
+
+- The skill tells agents to call a package official only when it belongs to the project's own organization.
+- `search --add` with a package name instead of a run id now explains what to write; the old message named the wrong option.
 
 ## [1.0.1] - 2026-12-13
 ### Changed

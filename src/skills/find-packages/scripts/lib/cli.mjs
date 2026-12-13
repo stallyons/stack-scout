@@ -17,9 +17,9 @@ const USAGE = `Usage: node scout.mjs <command>
 
   profile  what this project uses, the filters in force and earlier decisions
   search --need "<what is missing>" --query "<short phrase>" [--query ...] [--kinds package,repo,image,skill,plugin,mcp] [--ecosystems php,node] [--limit 30]
-  search --add <id> --query "<other phrase>" [--query ...] [--kinds ...]   adds to an earlier search
-  report --run <id> --fit "<number>=<0 to 5> <reason>" [--fit ...]
-  decide --run <id> --install <table rows, e.g. 1,3> | --none [--note "<why>"]
+  search --add <run id> --query "<other phrase or package name>" [--query ...] [--kinds ...]   adds to an earlier search
+  report --run <run id> --fit "<number>=<0 to 5> <reason>" [--fit ...]
+  decide --run <run id> --install <table rows, e.g. 1,3> | --none [--note "<why>"]
   sources  every source and whether it is switched on`;
 
 const OPTIONS = {
@@ -59,6 +59,14 @@ function judged(run, fits = [], filters, now) {
   });
 }
 
+function earlierRun(env, { add, run }) {
+  try {
+    return loadRun(env, add);
+  } catch {
+    throw new Error(`There is no search "${clean(add, 60)}". --add takes the run id that \`search\` printed; put the name in --query: search --add ${run ? clean(run, 40) : '<run id>'} --query "<name>"`);
+  }
+}
+
 const SHOW_DROPPED = 8;
 const LONGEST_QUERY = 80;
 
@@ -82,7 +90,7 @@ const commands = {
   },
 
   async search(env, opts) {
-    const before = opts.add ? loadRun(env, opts.add) : undefined;
+    const before = opts.add ? earlierRun(env, opts) : undefined;
     if (!opts.need && !before) throw new Error('Say what the project is missing: --need "<one sentence>"');
     if (!opts.query?.length) throw new Error('Give at least one short search phrase: --query "<two or three words>"');
     const long = opts.query.find((x) => x.length > LONGEST_QUERY);

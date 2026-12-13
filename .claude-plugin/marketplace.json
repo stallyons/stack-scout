@@ -11,7 +11,7 @@
       "name": "stack-scout",
       "source": "./",
       "description": "Finds free, popular and reputable open-source packages, GitHub repos, agent skills, agent plugins, MCP servers and Docker images that fit the current project, ranks the 10 best in a comparison table, and asks which to install.",
-      "version": "1.0.1"
+      "version": "1.0.2"
     }
   ]
 }
