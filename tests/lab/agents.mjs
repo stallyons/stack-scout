@@ -222,6 +222,6 @@ P`,
     get: 'curl -fsSL https://cli.devin.ai/install.sh | bash',
     version: 'devin --version',
     list: 'mkdir -p .agents/skills && cp -r $DIR/skills/* .agents/skills/ && devin skills list',
-    login: 'plugin commands need a Devin account; only the skill, copied into the project, was listed',
+    login: 'plugin commands need a Devin account, so this run only lists the skill, copied into the project; the README has the result of the test by hand',
   },
 };
