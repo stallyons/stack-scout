@@ -49,6 +49,16 @@ test('--add continues an earlier search, so one table can rank both', async (t) 
   assert.match(w.read('stack-scout.md'), /Make PDFs[\s\S]*"pdf", "invoice"/);
 });
 
+test('--add with a package name explains that it takes the run id', async (t) => {
+  const w = setup(t, { 'packagist.org/search.json': packagist({ name: 'a/one', downloads: 9 }) });
+  const first = await w.scout('search', '--need', 'Make PDFs', '--query', 'pdf');
+  for (const name of ['@fastify/ajv-compiler', 'ajv']) {
+    const { text } = await w.scout('search', '--run', first.run, '--add', name, '--query', 'ajv compiler');
+    assert.match(text, /--add takes the run id .*put the name in --query/);
+    assert.ok(text.includes(`--add ${first.run}`), text);
+  }
+});
+
 test('--add says when it brought nothing new', async (t) => {
   const w = setup(t, { 'packagist.org/search.json': packagist({ name: 'a/one', downloads: 9 }) });
   const first = await w.scout('search', '--need', 'Make PDFs', '--query', 'pdf');
