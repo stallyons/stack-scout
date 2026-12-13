@@ -379,9 +379,11 @@ Tested on 2026-12-12 and 2026-12-13 in Docker with the real command line of each
 | Qwen Code | 0.29.10 | yes | yes | yes |
 | `npx skills` (any Agent Skills client) | 1.10.1 | yes | not applicable | not applicable |
 | Grok Build desktop app (formerly Cursor) | - | not tested: a desktop app; the Grok Build CLI above passes | | |
-| Devin CLI | 3000.17.16 | not tested: needs an account | | |
+| Devin CLI | 3000.17.16 | yes | yes | yes, with a real model |
 
-A fake model always loads the skill, so this shows that the plugin arrives and works, not that a real model picks it at the right moment. Where the model sees only the name, or a shortened description, ask for "find-packages" if it does not start by itself.
+Devin needs an account, so it was tested by hand with a real model instead. Asked for a package to validate request bodies, it chose the skill by itself, ran the search and showed the table. Devin asks before it runs the script.
+
+For the other agents, a fake model always loads the skill, so this shows that the plugin arrives and works, not that a real model picks it at the right moment. Where the model sees only the name, or a shortened description, ask for "find-packages" if it does not start by itself.
 
 Other clients that read Agent Plugins 1.0 packages (`plugin.json`) or Agent Skills folders should work too, but were not tested. Run the tests yourself with `node tests/lab/run.mjs`.
 
