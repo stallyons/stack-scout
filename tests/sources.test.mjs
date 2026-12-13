@@ -29,6 +29,16 @@ test('a Ruby project gets gems', async (t) => {
   assert.match(text, /package pdf-reader \| 122M downloads .*\| RubyGems/);
 });
 
+test('a Go package whose importers are not counted yet shows no popularity', async (t) => {
+  const { text } = await find(t, {
+    files: { 'go.mod': 'module acme.dev/app\n\ngo 1.24\n' },
+    responses: { 'pkg.go.dev/v1/search': { items: [{ packagePath: 'github.com/acme/pdf', modulePath: 'github.com/acme/pdf', version: 'v1.0.0', synopsis: 'PDF', importedByCounts: { packages: -1, modules: -1 } }] } },
+    args: ['--query', 'pdf'],
+  });
+  assert.match(text, /package github\.com\/acme\/pdf/);
+  assert.doesNotMatch(text, /importers/);
+});
+
 test('a Go project gets modules from pkg.go.dev', async (t) => {
   const { text } = await find(t, {
     files: { 'go.mod': 'module acme.dev/app\n\ngo 1.24\n\nrequire github.com/go-chi/chi/v5 v5.1.0\n' },

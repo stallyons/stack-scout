@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Needs network access and Node.js 20 or later. Without Node.js the agent can query the sources directly."
 metadata:
   author: "STALLYONS TECHNOLOGIES"
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Find Packages

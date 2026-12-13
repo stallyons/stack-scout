@@ -81,7 +81,9 @@ export const go = {
     const { items } = await http.json(`https://pkg.go.dev/v1/search?q=${q(query)}&limit=20`);
     return (items || []).map((p) => ({
       name: p.packagePath, module: p.modulePath, url: `https://pkg.go.dev/${p.packagePath}`, repo: /^github\.com\/[^/]+\/[^/]+/.exec(p.modulePath)?.[0],
-      description: p.synopsis, version: p.version, popularity: p.importedByCounts?.packages, install: `go get ${p.packagePath}`,
+      description: p.synopsis, version: p.version,
+      // -1 means not counted yet.
+      popularity: p.importedByCounts?.packages >= 0 ? p.importedByCounts.packages : undefined, install: `go get ${p.packagePath}`,
     }));
   },
 };
