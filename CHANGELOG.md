@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
-- README: Devin CLI is tested, with an account and a real model.
+- README: Devin CLI and the Grok Build desktop app (formerly Cursor) are tested, with an account and a real model.
 
 ## [1.0.1] - 2026-12-13
 ### Changed
