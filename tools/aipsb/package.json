@@ -30,8 +30,8 @@
   },
   "scripts": {
     "test": "node --test tests/frontmatter.test.mjs tests/render.test.mjs tests/schema.test.mjs tests/targets.test.mjs tests/validate.test.mjs tests/e2e.test.mjs tests/bootstrap.test.mjs",
-    "build": "node bin/aipsb.mjs build",
-    "build:local": "node bin/aipsb.mjs build --install-local",
+    "generate": "node bin/aipsb.mjs build",
+    "generate:local": "node bin/aipsb.mjs build --install-local",
     "validate": "node bin/aipsb.mjs validate --strict",
     "release": "node bin/aipsb.mjs release"
   },
