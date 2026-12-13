@@ -23,7 +23,9 @@ function skillFolder(raw) {
     const root = raw.match(new RegExp(`\`${alias}\` = \`([^\`]+)\``))?.[1];
     return root ? path.replace(alias, root) : path;
   };
-  return [...raw.replaceAll('file://', '').matchAll(/[\w/.~@+-]*\/find-packages(?=[/\s"'<)`,]|$)/g)]
+  return [...raw.replaceAll('file://', '').matchAll(/[\w/.:~@+-]*\/find-packages(?=[/\s"'<)`,]|$)/g)]
+    // A colon can be part of the folder (OpenCode V1 caches under "…@git+https:/github.com") or a label before it.
+    .map(([path]) => [path.replace(/^[\w-]+:(?=[/~])/, '')])
     .map(([path]) => (/^r\d+\//.test(path) ? full(path, path.split('/')[0]) : path))
     .filter((path) => /^(\/(?!\/)|~\/)/.test(path))
     .at(-1);
