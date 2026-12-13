@@ -30,5 +30,12 @@
       "stack-scout.md",
       "composer.json"
     ]
+  },
+  {
+    "prompt": "We need to validate request bodies in this Fastify API. Find the best free package and show me the options. Do not install anything.",
+    "expected": "Shows the table and a pick, then says that nothing was installed and how to install a row later. No package by an outside developer, such as fastify-type-provider-zod, is called official. package.json is unchanged.",
+    "files": [
+      "package.json"
+    ]
   }
 ]
