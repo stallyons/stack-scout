@@ -154,12 +154,12 @@
     "source": "github",
     "version": "1.19.6",
     "installs": true,
-    "listed": false,
-    "description": "no",
-    "body": false,
+    "listed": true,
+    "description": "whole",
+    "body": true,
     "loadedBy": "skill",
-    "script": false,
-    "date": "2026-12-12"
+    "script": true,
+    "date": "2026-12-13"
   },
   {
     "id": "opencode2",
@@ -181,11 +181,11 @@
     "version": "2.5.1",
     "installs": true,
     "listed": true,
-    "description": "no",
-    "body": false,
+    "description": "whole",
+    "body": true,
     "loadedBy": "skill",
-    "script": false,
-    "date": "2026-12-12"
+    "script": true,
+    "date": "2026-12-13"
   },
   {
     "id": "pi",
@@ -226,6 +226,20 @@
     "loadedBy": "skill_view",
     "script": true,
     "date": "2026-12-12"
+  },
+  {
+    "id": "hermes",
+    "name": "Hermes Agent",
+    "source": "github",
+    "version": "1.0.2",
+    "validates": true,
+    "installs": true,
+    "listed": true,
+    "description": "start",
+    "body": true,
+    "loadedBy": "skill_view",
+    "script": true,
+    "date": "2026-12-13"
   },
   {
     "id": "kimi",

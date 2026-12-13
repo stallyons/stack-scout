@@ -198,7 +198,7 @@ All settings are in `stack-scout.md`. Nothing else is required. Two environment 
 
 ## Compatibility
 
-Tested on 2026-12-12 in Docker with the real command line of each agent and a fake model, installed from a local copy of this repository. "Script ran" means the agent loaded the skill and ran the plugin's own script, which created `stack-scout.md` in a test project.
+Tested on 2026-12-12 and 2026-12-13 in Docker with the real command line of each agent and a fake model, installed from GitHub with the commands above. "Script ran" means the agent loaded the skill and ran the plugin's own script, which created `stack-scout.md` in a test project.
 
 | Agent | Version | Installs | Model sees the description | Script ran |
 |---|---|---|---|---|
