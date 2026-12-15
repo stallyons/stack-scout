@@ -6,6 +6,8 @@
 [![validate](https://github.com/stallyons/stack-scout/actions/workflows/validate.yml/badge.svg)](https://github.com/stallyons/stack-scout/actions/workflows/validate.yml)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
+Documentation: https://docs.stallyons.com/projects/stack-scout/
+
 Your coding agent recommends the library it remembers. Stack Scout makes it look.
 
 Ask for something your project is missing. The agent searches 19 free sources, checks licence, upkeep and known vulnerabilities, ranks up to 10 candidates for **your** project in one table, and asks which to install.
