@@ -37,7 +37,7 @@ Packages is the default kind. The script searches only the registries for the la
 | `Gemfile` | RubyGems |
 | `Cargo.toml` | crates.io |
 
-The script looks up to three folder levels deep. It skips hidden folders and `node_modules`, `vendor`, `dist`, `build`, `target`, `bin`, `obj` and `venv`.
+The script looks in the project root and up to two folders below it, so it finds `packages/api/package.json`. It skips hidden folders and `node_modules`, `vendor`, `dist`, `build`, `target`, `bin`, `obj` and `venv`.
 
 ## Search a language the project does not use yet
 

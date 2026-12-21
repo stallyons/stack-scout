@@ -48,7 +48,7 @@ The top of the answer on 2026-12-13:
 | 2 | [valibot](https://www.npmjs.com/package/valibot) | 100 | 5/5 | 40M downloads a week | MIT | 2026-12 | The same idea in much less browser code |
 | 3 | [yup](https://www.npmjs.com/package/yup) | 86 | 4/5 | 18M downloads a week | MIT | 2026-12 | Works on both sides; weaker TypeScript types |
 
-The real table has more columns: kind, stars and known issues. The agent then names its pick and the trade-off, and waits for your choice. More real examples are in the [README](https://github.com/stallyons/stack-scout#example).
+The real table has more columns: kind, stars and known issues. The agent then names its pick and the trade-off, and waits for your choice. See [Example results](reference/example-results.md) for 13 real searches, one for almost every kind of result.
 
 ## Next steps
 
