@@ -71,7 +71,7 @@ copilot plugin install stack-scout@stack-scout
 
 Cursor became Grok Build on 2026-11-30 and still reads Cursor plugins. Stack Scout is not in its marketplace yet. Until then:
 
-1. Copy this repository to `~/.cursor/plugins/local/stack-scout`.
+1. Copy or clone this repository to `~/.cursor/plugins/local/stack-scout`. Use a real folder: the app skips a symlink that points somewhere else.
 2. Restart the app.
 
 In the terminal, use the [Grok Build CLI](#grok-build-cli) commands instead.
