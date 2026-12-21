@@ -26,13 +26,13 @@ Everything is free: the sources need no account, and only candidates with an ope
 
 In a Laravel 12 shop, the top of the answer looked like this on 2026-12-13:
 
-| # | Name | Score | Fit | Popularity | Licence | Updated | Why it fits |
-|---|---|---|---|---|---|---|---|
-| 1 | [stallyons/pressbridge](https://packagist.org/packages/stallyons/pressbridge) | 82 | 5/5 | 5 downloads | MIT | 2026-12 | Posts, users, WooCommerce orders (HPOS too) and WordPress 6.8 passwords, on Laravel 9 to 13 |
-| 2 | [jgrossi/corcel](https://packagist.org/packages/jgrossi/corcel) | 60 | 3/5 | 2.1M downloads | MIT | 2025-03 | Same kind of models, but no WordPress 6.8 passwords or HPOS orders; last release March 2025 |
-| 3 | [amphibee/wordpress-eloquent-models](https://packagist.org/packages/amphibee/wordpress-eloquent-models) | 44 | 2/5 | 7.8K downloads | GPL-2.0 (copyleft) | 2026-10 | Posts and users only, no WooCommerce |
+| # | Name | Score | Fit | Licence | Updated | Why it fits |
+|---|---|---|---|---|---|---|
+| 1 | [stallyons/pressbridge](https://packagist.org/packages/stallyons/pressbridge) | 82 | 5/5 | MIT | 2026-12 | Posts, users, WooCommerce orders (HPOS too) and WordPress 6.8 passwords, on Laravel 9 to 13 |
+| 2 | [jgrossi/corcel](https://packagist.org/packages/jgrossi/corcel) | 60 | 3/5 | MIT | 2025-03 | Same kind of models, but no WordPress 6.8 passwords or HPOS orders; last release March 2025 |
+| 3 | [amphibee/wordpress-eloquent-models](https://packagist.org/packages/amphibee/wordpress-eloquent-models) | 44 | 2/5 | GPL-2.0 (copyleft) | 2026-10 | Posts and users only, no WooCommerce |
 
-The agent then names its pick and the trade-off, and waits for your choice. The full table also shows stars and known issues.
+The agent then names its pick and the trade-off, and waits for your choice. The full table also shows popularity, stars and known issues.
 
 PressBridge comes from the makers of Stack Scout and is scored by the same rules as everything else. It leads on fit; its few downloads earn it almost no points.
 
